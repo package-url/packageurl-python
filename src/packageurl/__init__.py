@@ -385,7 +385,7 @@ def normalize(
     type_norm = normalize_type(type, encode)
     namespace_norm = normalize_namespace(namespace, type_norm, encode)
     name_norm = normalize_name(name, qualifiers, type_norm, encode)
-    version_norm = normalize_version(version, type, encode)
+    version_norm = normalize_version(version, type_norm, encode)
     qualifiers_norm = normalize_qualifiers(qualifiers, encode)
     subpath_norm = normalize_subpath(subpath, encode)
     return type_norm, namespace_norm, name_norm, version_norm, qualifiers_norm, subpath_norm
