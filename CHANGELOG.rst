@@ -8,6 +8,9 @@ Changelog
 
 - Drop support for Python 3.8
 
+- Normalize OCI and Hugging Face versions consistently when the package type
+  contains uppercase characters or is supplied as bytes.
+
 - Fix type hint for ``BasePurlType.allowed_qualifiers``
   https://github.com/package-url/packageurl-python/pull/213
 

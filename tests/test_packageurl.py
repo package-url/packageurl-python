@@ -29,9 +29,34 @@ import os
 import re
 import unittest
 
+import pytest
+
 from packageurl import PackageURL
 from packageurl import normalize
 from packageurl import normalize_qualifiers
+
+
+@pytest.mark.parametrize("ptype", ["OCI", "Oci", b"oci", "HuggingFace", b"huggingface"])
+def test_version_normalization_uses_normalized_type(ptype):
+    purl = PackageURL(type=ptype, name="example", version="ABCDEF")
+
+    assert purl.version == "abcdef"
+    assert purl == PackageURL.from_string(purl.to_string())
+
+
+@pytest.mark.parametrize("encode", [True, False, None])
+@pytest.mark.parametrize("ptype", ["OCI", b"oci", "HuggingFace", b"huggingface"])
+def test_normalize_version_with_normalized_type(ptype, encode):
+    normalized = normalize(ptype, None, "example", "ABCDEF", None, None, encode=encode)
+
+    assert normalized[3] == "abcdef"
+
+
+def test_case_sensitive_version_is_preserved_with_normalized_type():
+    purl = PackageURL(type="Maven", name="example", version="1.0-RC1")
+
+    assert purl.version == "1.0-RC1"
+    assert purl == PackageURL.from_string(purl.to_string())
 
 
 def create_test_function(
