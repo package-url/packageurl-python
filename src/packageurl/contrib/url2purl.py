@@ -268,6 +268,24 @@ def build_rubygems_purl(uri):
     # from attempting to create a generic PackageURL from an invalid rubygems
     # download URL.
 
+    # RubyGems platform builds append -<platform> to the gem's normalized
+    # version. Match that form before treating the final segment as a version.
+    platform_match = re.fullmatch(
+        r"https?://rubygems\.org/(?:downloads|gems)/"
+        r"(?P<name>[^/]+)-(?P<version>[0-9]+(?:\.[0-9A-Za-z]+)*)-"
+        r"(?P<platform>java(?:[0-9.]+)?|[A-Za-z][A-Za-z0-9_]*-"
+        r"(?:aix|cygwin|darwin|freebsd|linux|mingw(?:32)?|mswin(?:32|64)|"
+        r"netbsdelf|openbsd|solaris|wasi)(?:-[A-Za-z0-9_.]+)?)\.gem",
+        unquote_plus(uri),
+    )
+    if platform_match:
+        return PackageURL(
+            type="gem",
+            name=platform_match["name"],
+            version=platform_match["version"],
+            qualifiers={"platform": platform_match["platform"]},
+        )
+
     # https://rubygems.org/downloads/jwt-0.1.8.gem
     # https://rubygems.org/gems/i18n-js-3.0.11.gem
     rubygems_pattern = (
