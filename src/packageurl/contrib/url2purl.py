@@ -681,7 +681,7 @@ def build_gitlab_purl(url):
     # https://gitlab.com/<ns>/<name>/-/commit/<sha>
     commit_pattern = (
         r"https?://gitlab.com/"
-        r"(?P<namespace>[^/]+)/(?P<name>[^/]+)/-/commit/"
+        r"(?P<namespace>.+)/(?P<name>[^/]+)/-/commit/"
         r"(?P<version>[0-9a-fA-F]{7,64})/?$"
     )
 
@@ -700,6 +700,15 @@ def build_gitlab_purl(url):
 
     if not len(segments) >= 2:
         return
+
+    if "-" in segments:
+        project_separator = segments.index("-")
+        route = segments[project_separator + 1 :]
+        if project_separator >= 2 and route and route[0] == "tree":
+            segments = ["/".join(segments[: project_separator - 1])] + segments[
+                project_separator - 1 :
+            ]
+
     namespace = segments[0]
     name = segments[1]
     version = None
