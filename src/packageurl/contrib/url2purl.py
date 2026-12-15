@@ -273,8 +273,8 @@ def build_rubygems_purl(uri):
     platform_match = re.fullmatch(
         r"https?://rubygems\.org/(?:downloads|gems)/"
         r"(?P<name>[^/]+)-(?P<version>[0-9]+(?:\.[0-9A-Za-z]+)*)-"
-        r"(?P<platform>java(?:[0-9.]+)?|[A-Za-z][A-Za-z0-9_]*-"
-        r"(?:aix|cygwin|darwin|freebsd|linux|mingw(?:32)?|mswin(?:32|64)|"
+        r"(?P<platform>java(?:[0-9.]+)?|mswin32|mingw32|[A-Za-z][A-Za-z0-9_.]*-"
+        r"(?:aix|cygwin|darwin[0-9]*|freebsd|linux|mingw(?:32)?|mswin(?:32|64)|"
         r"netbsdelf|openbsd|solaris|wasi)(?:-[A-Za-z0-9_.]+)?)\.gem",
         unquote_plus(uri),
     )
