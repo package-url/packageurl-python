@@ -4,6 +4,10 @@ Changelog
 0.18.0 (unlreleased)
 --------------------
 
+- Use uppercase hex digits in the percent-escapes of names and versions that are lowercased,
+  such as ``%2B`` in ``pkg:github/a/b%2B``, to match namespaces and the spec examples
+  https://github.com/package-url/packageurl-python/issues/252
+
 - Add support for Python 3.14
 
 - Drop support for Python 3.8
