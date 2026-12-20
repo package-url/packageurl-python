@@ -11,6 +11,10 @@ Changelog
 - Fix type hint for ``BasePurlType.allowed_qualifiers``
   https://github.com/package-url/packageurl-python/pull/213
 
+- Raise ``ValueError`` when the ``type`` or ``name`` of a ``PackageURL`` is empty after
+  normalization, instead of failing later in ``to_string()``
+  https://github.com/package-url/packageurl-python/issues/250
+
 0.17.6 (2025-11-24)
 -------------------
 

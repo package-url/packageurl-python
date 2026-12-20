@@ -458,6 +458,11 @@ class PackageURL(
                 qualifiers_final,
                 subpath_final,
             ) = normalize(type, namespace, name, version, qualifiers, subpath, encode=None)
+
+            # a value such as " " or "/" is truthy, but normalizes to nothing
+            for key, value in dict(type=type_final, name=name_final).items():
+                if not value:
+                    raise ValueError(f"Invalid purl: {key} is a required argument.")
         else:
             from packageurl.utils import ensure_str
 
