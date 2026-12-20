@@ -29,6 +29,8 @@ import os
 import re
 import unittest
 
+import pytest
+
 from packageurl import PackageURL
 from packageurl import normalize
 from packageurl import normalize_qualifiers
@@ -325,6 +327,30 @@ class NormalizePurlTest(unittest.TestCase):
             ]
         )
         assert expected == purl.to_dict(empty="")
+
+
+@pytest.mark.parametrize(
+    "kwargs, expected",
+    [
+        (dict(type="github", namespace="a+", name="b+"), "pkg:github/a%2B/b%2B"),
+        (dict(type="pypi", name="a+b"), "pkg:pypi/a%2Bb"),
+        (dict(type="npm", name="a b"), "pkg:npm/a%20b"),
+        (dict(type="oci", name="img", version="1+Ab"), "pkg:oci/img@1%2Bab"),
+        (dict(type="huggingface", name="m", version="A|B"), "pkg:huggingface/m@a%7Cb"),
+        (
+            dict(
+                type="mlflow", name="A+B", qualifiers={"repository_url": "https://x.databricks.com"}
+            ),
+            "pkg:mlflow/a%2Bb?repository_url=https://x.databricks.com",
+        ),
+        # types that are not lowercased already used uppercase
+        (dict(type="generic", namespace="a+", name="b+"), "pkg:generic/a%2B/b%2B"),
+    ],
+)
+def test_percent_escapes_use_uppercase_hex_digits(kwargs, expected):
+    purl = PackageURL(**kwargs)
+    assert purl.to_string() == expected
+    assert PackageURL.from_string(expected) == purl
 
 
 def test_purl_is_hashable():

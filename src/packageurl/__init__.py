@@ -118,6 +118,14 @@ def get_quoter(encode: bool | None = True) -> Callable[[AnyStr], str] | Callable
         return lambda x: x
 
 
+def _upper_percent_escapes(value: str) -> str:
+    """
+    Return ``value`` with the hex digits of its percent-escapes in uppercase.
+    Lowercasing a value that was already percent-encoded turns "%2B" into "%2b".
+    """
+    return re.sub(r"%[0-9a-fA-F]{2}", lambda match: match.group().upper(), value)
+
+
 def normalize_type(type: AnyStr | None, encode: bool | None = True) -> str | None:
     if not type:
         return None
@@ -190,7 +198,8 @@ def normalize_name(
     name_str = quoter(name_str)
     name_str = name_str.strip().strip("/")
     if ptype and ptype in ("mlflow"):
-        return normalize_mlflow_name(name_str, qualifiers)
+        mlflow_name = normalize_mlflow_name(name_str, qualifiers)
+        return _upper_percent_escapes(mlflow_name) if encode and mlflow_name else mlflow_name
     if ptype in (
         "bitbucket",
         "github",
@@ -213,6 +222,8 @@ def normalize_name(
         name_str = name_str.replace("_", "-")
     if ptype == "pub":
         name_str = re.sub(r"[^a-z0-9]", "_", name_str.lower())
+    if encode:
+        name_str = _upper_percent_escapes(name_str)
     return name_str or None
 
 
@@ -226,7 +237,10 @@ def normalize_version(
     quoter = get_quoter(encode)
     version_str = quoter(version_str.strip())
     if ptype and isinstance(ptype, str) and ptype in ("huggingface", "oci"):
-        return version_str.lower()
+        version_str = version_str.lower()
+        if encode:
+            version_str = _upper_percent_escapes(version_str)
+        return version_str
     return version_str or None
 
 
