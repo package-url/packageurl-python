@@ -29,6 +29,8 @@ import os
 import re
 import unittest
 
+import pytest
+
 from packageurl import PackageURL
 from packageurl import normalize
 from packageurl import normalize_qualifiers
@@ -46,7 +48,7 @@ def create_test_function(
     qualifiers,
     subpath,  # NOQA
     test_func_prefix="test_purl_pkg_",
-    **kwargs
+    **kwargs,
 ):
     """
     Return a new (test function, test_name) where the test_function closed on
@@ -325,6 +327,22 @@ class NormalizePurlTest(unittest.TestCase):
             ]
         )
         assert expected == purl.to_dict(empty="")
+
+
+@pytest.mark.parametrize(
+    "type_, name, missing",
+    [
+        ("pypi", " ", "name"),
+        ("pypi", "/", "name"),
+        ("npm", "\t", "name"),
+        ("generic", "//", "name"),
+        (" ", "x", "type"),
+    ],
+)
+def test_type_or_name_that_normalizes_to_empty_is_rejected(type_, name, missing):
+    # the constructor must agree with from_string(), which rejects these values
+    with pytest.raises(ValueError, match=f"{missing} is a required argument"):
+        PackageURL(type=type_, name=name)
 
 
 def test_purl_is_hashable():
