@@ -11,6 +11,9 @@ Changelog
 - Fix type hint for ``BasePurlType.allowed_qualifiers``
   https://github.com/package-url/packageurl-python/pull/213
 
+- Add support for the ``virtual`` purl type.
+  https://github.com/package-url/purl-spec/blob/main/types/virtual-definition.json
+
 0.17.6 (2025-11-24)
 -------------------
 

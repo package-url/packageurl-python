@@ -29,6 +29,8 @@ import os
 import re
 import unittest
 
+import pytest
+
 from packageurl import PackageURL
 from packageurl import normalize
 from packageurl import normalize_qualifiers
@@ -388,3 +390,73 @@ def test_no_encoding_to_string():
         p.to_string(encode=False)
         == "pkg:nuget/an:odd:space/libiconv: character set conversion library@1.9?package-id=e11a609df352e292"
     )
+
+
+@pytest.mark.parametrize(
+    "purl",
+    [
+        "pkg:virtual/compiler/c",
+        "pkg:virtual/compiler/c@1999",
+        "pkg:virtual/compiler/c-sharp",
+        "pkg:virtual/compiler/c-plus-plus",
+        "pkg:virtual/compiler/c-plus-plus@2014",
+        "pkg:virtual/compiler/fortran",
+        "pkg:virtual/compiler/rust",
+        "pkg:virtual/compiler/zig",
+        "pkg:virtual/interface/blas",
+        "pkg:virtual/interface/lapack",
+        "pkg:virtual/interface/mpi",
+        "pkg:virtual/interface/openmp",
+        "pkg:virtual/interface/openmp@4.5",
+        # not in the spec examples: percent-encoded version
+        "pkg:virtual/interface/openmp@4.5%2Bb1",
+    ],
+)
+def test_virtual_canonical_purls_are_canonical_and_valid(purl):
+    assert PackageURL.from_string(purl).to_string() == purl
+    assert PackageURL.validate_string(purl, strict=True) == []
+    assert PackageURL.validate_string(purl, strict=False) == []
+
+
+@pytest.mark.parametrize(
+    "purl, expected",
+    [
+        ("pkg:virtual/interface/OpenMP@4.5-RC1", "pkg:virtual/interface/openmp@4.5-rc1"),
+        ("pkg:virtual/compiler/Common%20Lisp", "pkg:virtual/compiler/common-lisp"),
+        # percent-encoded triplets stay uppercase and symbols are not converted
+        ("pkg:virtual/compiler/C%2B%2B@1%2BB", "pkg:virtual/compiler/c%2B%2B@1%2Bb"),
+    ],
+)
+def test_virtual_normalization(purl, expected):
+    assert PackageURL.from_string(purl).to_string() == expected
+    assert PackageURL.from_string(expected).to_string() == expected
+
+
+def test_virtual_normalization_from_components():
+    purl = PackageURL("virtual", "compiler", "Common Lisp", "ANSI")
+    assert (purl.name, purl.version) == ("common-lisp", "ansi")
+    raw = PackageURL("virtual", "compiler", "Common Lisp", "ANSI", normalize_purl=False)
+    assert raw.name == "Common Lisp"
+    assert raw.to_string() == purl.to_string() == "pkg:virtual/compiler/common-lisp@ansi"
+
+
+@pytest.mark.parametrize(
+    "purl, strict, severity, message",
+    [
+        ("pkg:virtual/c", False, "error", "Namespace is required"),
+        ("pkg:virtual/runtime/java", False, "warning", "Namespace 'runtime' is not registered"),
+        ("pkg:virtual/Compiler/c", False, "warning", "Namespace 'Compiler' is not registered"),
+        ("pkg:virtual/compiler/c%2B%2B", False, "warning", "Name contains symbols"),
+        ("pkg:virtual/compiler/c%2B%2B", True, "warning", "Name contains symbols"),
+        ("pkg:virtual/compiler/common lisp", True, "warning", "Name contains spaces"),
+        ("pkg:virtual/compiler/common%20lisp", True, "warning", "Name contains spaces"),
+        ("pkg:virtual/compiler/Rust", True, "warning", "Name is not lowercased"),
+        ("pkg:virtual/compiler/rust@1-RC", True, "warning", "Version is not lowercased"),
+        ("pkg:virtual/compiler/rust?arch=arm", True, "info", "Invalid qualifiers found: arch"),
+    ],
+)
+def test_virtual_validation(purl, strict, severity, message):
+    messages = PackageURL.validate_string(purl, strict=strict)
+    assert len(messages) == 1
+    assert messages[0].severity == severity
+    assert messages[0].message.startswith(message)
