@@ -737,6 +737,57 @@ class SwiftTypeDefinition(BasePurlType):
     purl_pattern = "pkg:swift/.*"
 
 
+class VirtualTypeDefinition(BasePurlType):
+    type = "virtual"
+    type_name = "Virtual package"
+    description = """Virtual packages represent abstract requirements that can be satisfied by one or more concrete packages"""
+    use_repository = False
+    default_repository_url = ""
+    namespace_requirement = "required"
+    registered_namespaces = {"compiler", "interface"}
+    allowed_qualifiers = set()
+    namespace_case_sensitive = True
+    name_case_sensitive = False
+    version_case_sensitive = False
+    purl_pattern = "pkg:virtual/.*"
+
+    @classmethod
+    def validate_using_type_rules(cls, purl, strict=False):
+        from packageurl import ValidationMessage
+        from packageurl import ValidationSeverity
+        from packageurl import quote
+        from packageurl import unquote
+
+        if purl.namespace and purl.namespace not in cls.registered_namespaces:
+            yield ValidationMessage(
+                severity=ValidationSeverity.WARNING,
+                message=(
+                    f"Namespace {purl.namespace!r} is not registered for purl type: {cls.type!r}. "
+                    f"Registered namespaces are: {', '.join(sorted(cls.registered_namespaces))}"
+                ),
+            )
+
+        name = unquote(purl.name)
+        if " " in name:
+            yield ValidationMessage(
+                severity=ValidationSeverity.WARNING,
+                message=f"Name contains spaces but should use dashes instead for purl type: {cls.type!r}",
+            )
+
+        name = name.replace(" ", "-")
+        if quote(name) != name:
+            yield ValidationMessage(
+                severity=ValidationSeverity.WARNING,
+                message=(
+                    "Name contains symbols that must be spelt out and prefixed with a dash "
+                    f"for purl type: {cls.type!r}"
+                ),
+            )
+        messages = super().validate_using_type_rules(purl, strict)
+        if messages:
+            yield from messages
+
+
 DEFINITIONS_BY_TYPE = {
     "alpm": AlpmTypeDefinition,
     "apk": ApkTypeDefinition,
@@ -770,4 +821,5 @@ DEFINITIONS_BY_TYPE = {
     "rpm": RpmTypeDefinition,
     "swid": SwidTypeDefinition,
     "swift": SwiftTypeDefinition,
+    "virtual": VirtualTypeDefinition,
 }
