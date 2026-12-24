@@ -93,6 +93,17 @@ for filename, cases in spec_dict.items():
     for case in cases:
         flattened_cases.append((filename, case.description, case))
 
+# The pinned purl-spec revision predates the CPAN type definition update in
+# package-url/purl-spec#420. These old validation expectations conflict with the
+# updated CpanTypeDefinition rules, which are covered in test_packageurl.py.
+# Remove this once the spec submodule is refreshed (see issue #209).
+STALE_CPAN_VALIDATION_CASES = {
+    "pkg:cpan/Perl::Version@1.013",
+    "pkg:cpan/LWP::UserAgent",
+    "pkg:cpan/libwww-perl@6.76",
+    "pkg:cpan/TESTUSER/Bad::Dist@1.0",
+}
+
 
 @pytest.mark.parametrize(
     "case",
@@ -137,6 +148,12 @@ def test_build(case: PurlTestCase):
     ids=lambda v: v[1] if isinstance(v, tuple) else str(v),
 )
 def test_package_type_case(filename, description, case: PurlTestCase):
+    if (
+        filename == "cpan-test.json"
+        and case.test_type == "validation"
+        and case.input in STALE_CPAN_VALIDATION_CASES
+    ):
+        pytest.skip("stale pre-purl-spec#420 CPAN validation expectation")
     if case.expected_failure:
         with pytest.raises(Exception):
             run_test_case(case)

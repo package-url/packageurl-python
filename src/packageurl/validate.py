@@ -125,7 +125,6 @@ class BasePurlType:
                 message=f"Namespace is required for purl type: {cls.type!r}",
             )
 
-        # TODO: Check pending CPAN PR and decide if we want to upgrade the type definition schema
         if purl.type == "cpan":
             if purl.namespace and purl.namespace != purl.namespace.upper():
                 yield ValidationMessage(
@@ -355,7 +354,14 @@ class CpanTypeDefinition(BasePurlType):
     use_repository = True
     default_repository_url = "https://www.cpan.org/"
     namespace_requirement = "optional"
-    allowed_qualifiers = {"repository_url", "ext", "vcs_url", "download_url"}
+    allowed_qualifiers = {
+        "author",
+        "distpath",
+        "repository_url",
+        "ext",
+        "vcs_url",
+        "download_url",
+    }
     namespace_case_sensitive = False
     name_case_sensitive = True
     version_case_sensitive = True
@@ -366,15 +372,10 @@ class CpanTypeDefinition(BasePurlType):
         from packageurl import ValidationMessage
         from packageurl import ValidationSeverity
 
-        if purl.namespace and "::" in purl.name:
+        if "::" in purl.name:
             yield ValidationMessage(
                 severity=ValidationSeverity.ERROR,
-                message=f"Name must not contain '::' when Namespace is present for purl type: {cls.type!r}",
-            )
-        if not purl.namespace and "-" in purl.name:
-            yield ValidationMessage(
-                severity=ValidationSeverity.ERROR,
-                message=f"Name must not contain '-' when Namespace is absent for purl type: {cls.type!r}",
+                message=f"Name must not contain '::' for purl type: {cls.type!r}",
             )
         messages = super().validate_using_type_rules(purl, strict)
         if messages:
