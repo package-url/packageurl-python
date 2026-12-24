@@ -30,6 +30,7 @@ import re
 import unittest
 
 from packageurl import PackageURL
+from packageurl import ValidationSeverity
 from packageurl import normalize
 from packageurl import normalize_qualifiers
 
@@ -142,6 +143,41 @@ def build_tests(clazz=PurlTest, test_file="test-suite-data.json"):
 
 
 build_tests()
+
+
+class CpanValidationTest(unittest.TestCase):
+    def test_distribution_names_with_hyphens_are_valid(self):
+        assert not PackageURL.validate_string("pkg:cpan/SBOM-CycloneDX", strict=True)
+        assert not PackageURL.validate_string("pkg:cpan/URI-PackageURL?author=GDT", strict=True)
+
+    def test_author_and_distpath_qualifiers_are_allowed(self):
+        purls = [
+            "pkg:cpan/URI-PackageURL?author=GDT",
+            "pkg:cpan/DateTime@1.55?author=DROLSKY&repository_url=backpan.perl.org",
+            (
+                "pkg:cpan/Term-Gnuplot@0.90380906?distpath="
+                "authors%2Fid%2FI%2FIL%2FILYAZ%2Fmodules%2FTerm-Gnuplot-0.90380906.zip"
+            ),
+        ]
+        for purl in purls:
+            assert not PackageURL.validate_string(purl, strict=True)
+
+    def test_unknown_qualifier_is_reported(self):
+        messages = PackageURL.validate_string("pkg:cpan/DateTime@1.55?foo=bar", strict=True)
+        assert len(messages) == 1
+        assert messages[0].severity == ValidationSeverity.INFO
+        assert "foo" in messages[0].message
+
+    def test_module_names_with_double_colons_are_invalid(self):
+        for purl in (
+            "pkg:cpan/URI::PackageURL",
+            "pkg:cpan/URI::PackageURL?author=GDT",
+            "pkg:cpan/GDT/URI::PackageURL",
+        ):
+            messages = PackageURL.validate_string(purl, strict=True)
+            assert len(messages) == 1
+            assert messages[0].severity == ValidationSeverity.ERROR
+            assert "::" in messages[0].message
 
 
 class NormalizePurlTest(unittest.TestCase):
