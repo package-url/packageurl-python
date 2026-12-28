@@ -1,7 +1,7 @@
 Changelog
 =========
 
-0.18.0 (unlreleased)
+0.18.0 (unreleased)
 --------------------
 
 - Add support for Python 3.14
@@ -10,6 +10,9 @@ Changelog
 
 - Fix type hint for ``BasePurlType.allowed_qualifiers``
   https://github.com/package-url/packageurl-python/pull/213
+
+- Add support for the ``virtual`` purl type.
+  https://github.com/package-url/packageurl-python/pull/255
 
 0.17.6 (2025-11-24)
 -------------------

@@ -147,6 +147,7 @@ def normalize_namespace(
         "alpm",
         "apk",
         "hex",
+        "virtual",
     ):
         namespace_str = namespace_str.lower()
     if ptype and ptype in ("cpan"):
@@ -189,7 +190,7 @@ def normalize_name(
     quoter = get_quoter(encode)
     name_str = quoter(name_str)
     name_str = name_str.strip().strip("/")
-    if ptype and ptype in ("mlflow"):
+    if ptype == "mlflow":
         return normalize_mlflow_name(name_str, qualifiers)
     if ptype in (
         "bitbucket",
@@ -205,6 +206,7 @@ def normalize_name(
         "bitnami",
         "hex",
         "pub",
+        "virtual",
     ):
         name_str = name_str.lower()
     if ptype == "pypi":
@@ -213,6 +215,10 @@ def normalize_name(
         name_str = name_str.replace("_", "-")
     if ptype == "pub":
         name_str = re.sub(r"[^a-z0-9]", "_", name_str.lower())
+    if ptype == "virtual":
+        # Symbols such as "+" or "#" must be spelt out ("c-plus-plus", "c-sharp"), but the spec has
+        # no symbol to word mapping: these are reported in validation and not converted here.
+        name_str = name_str.replace(" ", "-")
     return name_str or None
 
 
