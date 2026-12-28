@@ -1,7 +1,7 @@
 Changelog
 =========
 
-0.18.0 (unlreleased)
+0.18.0 (unreleased)
 --------------------
 
 - Add support for Python 3.14
