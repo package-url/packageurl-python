@@ -333,9 +333,18 @@ def normalize_subpath(subpath: AnyStr | None, encode: bool | None = True) -> str
 
     subpath_str = subpath if isinstance(subpath, str) else subpath.decode("utf-8")
     if encode is False:
-        # Decode first: an encoded "." or ".." segment must be discarded too.
-        subpath_str = unquote(subpath_str)
-    segments = [s for s in subpath_str.split("/") if s.strip() and s not in (".", "..")]
+        segments = []
+        for segment in subpath_str.split("/"):
+            # Decode each segment on its own: an encoded "." or ".." segment
+            # must be discarded, and a decoded slash must not become a separator.
+            decoded = unquote(segment)
+            if decoded in ("", ".", ".."):
+                continue
+            if "/" in decoded:
+                raise ValueError(f"Subpath segment must not contain a '/' character: {decoded!r}")
+            segments.append(decoded)
+        return "/".join(segments) or None
+    segments = [s for s in subpath_str.split("/") if s and s not in (".", "..")]
     if encode:
         segments = [quote(s) for s in segments]
     subpath_str = "/".join(segments)

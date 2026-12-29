@@ -32,6 +32,7 @@ import unittest
 import pytest
 
 from packageurl import PackageURL
+from packageurl import ValidationSeverity
 from packageurl import normalize
 from packageurl import normalize_name
 from packageurl import normalize_qualifiers
@@ -283,10 +284,26 @@ class NormalizePurlTest(unittest.TestCase):
         assert PackageURL.from_string(purl_string).to_string() == purl.to_string()
 
     def test_encoded_path_segments_are_discarded_without_normalization(self):
-        purl_string = "pkg:generic/%2Fa/%20/b@1#%2e%2e/%2Fc/..%2F..%2Fd"
+        purl_string = "pkg:generic/%2Fa/%20/b@1#%2e%2e/%2e/a"
         purl = PackageURL.from_string(purl_string, normalize_purl=False)
         assert "a" == purl.namespace
-        assert "c/d" == purl.subpath
+        assert "a" == purl.subpath
+
+    def test_encoded_slash_in_subpath_is_an_error(self):
+        purl_string = "pkg:pypi/foo#a%2Fb/c"
+        with pytest.raises(ValueError, match="must not contain a '/' character"):
+            PackageURL.from_string(purl_string)
+        messages = PackageURL.validate_string(purl_string, strict=True)
+        assert 1 == len(messages)
+        assert ValidationSeverity.ERROR == messages[0].severity
+        assert "must not contain a '/' character" in messages[0].message
+
+    def test_whitespace_only_subpath_segment_is_kept(self):
+        purl_string = "pkg:pypi/foo#a/%20/b"
+        purl = PackageURL.from_string(purl_string)
+        assert "a/ /b" == purl.subpath
+        assert purl_string == purl.to_string()
+        assert [] == PackageURL.validate_string(purl_string, strict=True)
 
     def test_qualifiers_string_is_kept_without_normalization(self):
         purl = PackageURL("npm", None, "a", "1", "arch=x%2086", normalize_purl=False)
