@@ -348,7 +348,7 @@ def build_cargo_download_url(purl):
     version = purl_data.version
 
     if name and version:
-        return f"https://crates.io/api/v1/crates/{name}/{version}/download"
+        return f"https://static.crates.io/crates/{name}/{name}-{version}.crate"
 
 
 @download_router.route("pkg:(gem|rubygems)/.*")
@@ -360,8 +360,11 @@ def build_rubygems_download_url(purl):
 
     name = purl_data.name
     version = purl_data.version
+    platform = purl_data.qualifiers.get("platform")
 
     if name and version:
+        if platform and platform != "ruby":
+            version = f"{version}-{platform}"
         return f"https://rubygems.org/downloads/{name}-{version}.gem"
 
 
@@ -468,7 +471,7 @@ def build_golang_download_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if not name:
+    if not name or not version:
         return
 
     # TODO: https://github.com/package-url/packageurl-python/issues/197
@@ -481,8 +484,7 @@ def build_golang_download_url(purl):
     if not eversion.startswith("v"):
         eversion = "v" + eversion
 
-    if name and version:
-        return f"https://proxy.golang.org/{ename}/@v/{eversion}.zip"
+    return f"https://proxy.golang.org/{ename}/@v/{eversion}.zip"
 
 
 @download_router.route("pkg:pub/.*")
@@ -510,7 +512,7 @@ def build_swift_download_url(purl):
     version = purl_data.version
     namespace = purl_data.namespace
 
-    if not (namespace or name or version):
+    if not (namespace and name and version):
         return
 
     return f"https://{namespace}/{name}/archive/{version}.zip"

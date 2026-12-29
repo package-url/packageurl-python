@@ -79,8 +79,10 @@ def test_purl2url_get_repo_url():
 def test_purl2url_get_download_url():
     purls_url = {
         # Generated
-        "pkg:cargo/rand@0.7.2": "https://crates.io/api/v1/crates/rand/0.7.2/download",
+        "pkg:cargo/rand@0.7.2": "https://static.crates.io/crates/rand/rand-0.7.2.crate",
         "pkg:gem/bundler@2.3.23": "https://rubygems.org/downloads/bundler-2.3.23.gem",
+        "pkg:gem/bundler@2.3.23?platform=ruby": "https://rubygems.org/downloads/bundler-2.3.23.gem",
+        "pkg:gem/ffi@1.17.0?platform=x86_64-linux-gnu": "https://rubygems.org/downloads/ffi-1.17.0-x86_64-linux-gnu.gem",
         "pkg:npm/is-npm@1.0.0": "https://registry.npmjs.org/is-npm/-/is-npm-1.0.0.tgz",
         "pkg:npm/@clayui/tooltip@3.1.0": "https://registry.npmjs.org/@clayui/tooltip/-/tooltip-3.1.0.tgz",
         "pkg:npm/%40clayui/tooltip@3.1.0": "https://registry.npmjs.org/@clayui/tooltip/-/tooltip-3.1.0.tgz",
@@ -124,9 +126,13 @@ def test_purl2url_get_download_url():
         "pkg:github/tg1999/fetchcode": None,
         "pkg:cargo/abc": None,
         "pkg:rubygems/package-name": None,
+        "pkg:golang/github.com/gorilla/context": None,
+        "pkg:golang/google.golang.org/genproto#googleapis/api/annotations": None,
         "pkg:bitbucket/birkenfeld": None,
         "pkg:pypi/sortedcontainers@2.4.0": None,
         "pkg:composer/psr/log@1.1.3": None,
+        "pkg:swift/github.com/apple/swift-nio": None,
+        "pkg:swift/swift-nio@2.0.0": None,
     }
 
     for purl, url in purls_url.items():
@@ -137,7 +143,7 @@ def test_purl2url_get_inferred_urls():
     purls_url = {
         "pkg:cargo/rand@0.7.2": [
             "https://crates.io/crates/rand/0.7.2",
-            "https://crates.io/api/v1/crates/rand/0.7.2/download",
+            "https://static.crates.io/crates/rand/rand-0.7.2.crate",
         ],
         "pkg:gem/bundler@2.3.23": [
             "https://rubygems.org/gems/bundler/versions/2.3.23",
