@@ -305,7 +305,7 @@ def generate_validators():
         _type = type_def["type"]
         standard_validator_class = "BasePurlType"
 
-        class_prefix = _type.capitalize()
+        class_prefix = "".join(part.capitalize() for part in _type.split("-"))
         class_name = f"{class_prefix}TypeDefinition"
         validators_by_type[_type] = class_name
         name_normalization_rules=type_def["name_definition"].get("normalization_rules") or []
@@ -313,7 +313,7 @@ def generate_validators():
         namespace_case_sensitive = type_def["namespace_definition"].get("case_sensitive") or False
         name_case_sensitive = type_def["name_definition"].get("case_sensitive") or False
         version_definition = type_def.get("version_definition") or {}
-        version_case_sensitive = version_definition.get("case_sensitive") or True
+        version_case_sensitive = version_definition.get("case_sensitive", True)
         repository = type_def.get("repository")
         use_repository_url = repository.get("use_repository") or False 
 

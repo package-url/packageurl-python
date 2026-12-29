@@ -1475,6 +1475,124 @@
       "test_type": "validation",
       "input": "pkg:swift/GitHub.com/SomeOrg/MyLibrary@1.0.0",
       "expected_output": []
+    },
+    {
+      "description": "Valid bazel module with qualifier repository_url",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:bazel/Curl@8.8.0?repository_url=https://example.org/bazel-registry",
+      "expected_output": []
+    },
+    {
+      "description": "Valid brew formula from a tap",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:brew/some-org/some-tap/some-app@1.2.3?repository_url=https://github.com/some-org/homebrew-some-tap.git",
+      "expected_output": []
+    },
+    {
+      "description": "Valid chrome-extension package",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:chrome-extension/hlepfoohegkhhmjieoechaddaejaokhf@25.7.1",
+      "expected_output": []
+    },
+    {
+      "description": "Valid git repository with mixed case namespace",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:git/gitlab.gnome.org/GNOME/adwaita-fonts",
+      "expected_output": []
+    },
+    {
+      "description": "Hugging Face model with uppercase version",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:huggingface/EleutherAI/gpt-neo-1.3B@797174552AE47F449AB70B684CABCB6603E5E85E",
+      "expected_output": [
+        {
+          "severity": "warning",
+          "message": "Version is not lowercased for purl type: 'huggingface'"
+        }
+      ]
+    },
+    {
+      "description": "Valid julia package with qualifiers",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:julia/RegisterQD@0.3.1?repository_url=https://github.com/HolyLab/HolyLabRegistry&uuid=ac24ea0c-1830-11e9-18d4-81f172323054",
+      "expected_output": []
+    },
+    {
+      "description": "OCI image with uppercase digest",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:oci/debian@sha256:244FD47E07D10",
+      "expected_output": [
+        {
+          "severity": "warning",
+          "message": "Version is not lowercased for purl type: 'oci'"
+        }
+      ]
+    },
+    {
+      "description": "Valid opam package",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:opam/ocaml-base-compiler@5.2.0",
+      "expected_output": []
+    },
+    {
+      "description": "Valid otp application with qualifiers",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:otp/erts@10.6.3?arch=amd64&platform=linux&repository_url=https://github.com/erlang/otp",
+      "expected_output": []
+    },
+    {
+      "description": "PyPI package with uppercase version",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:pypi/django@5.0RC1",
+      "expected_output": [
+        {
+          "severity": "warning",
+          "message": "Version is not lowercased for purl type: 'pypi'"
+        }
+      ]
+    },
+    {
+      "description": "Package with an unknown type",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:unknown/name@1.0",
+      "expected_output": [
+        {
+          "severity": "error",
+          "message": "Unknown purl type: 'unknown'"
+        }
+      ]
+    },
+    {
+      "description": "Valid vcpkg port with qualifiers",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:vcpkg/bzip2@1.0.8?port_version=6&repository_revision=84a143e4caf6b70db57f28d04c41df4a85c480fa&triplet=x64-linux",
+      "expected_output": []
+    },
+    {
+      "description": "Valid vscode-extension package with qualifier platform",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:vscode-extension/golang/go@0.39.1?platform=win32-x64",
+      "expected_output": []
+    },
+    {
+      "description": "Valid yocto recipe with qualifiers",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:yocto/odroid-layer/emmc@1.0.0?layer_version=4e07fab&repository_url=https://github.com/akuster/meta-odroid",
+      "expected_output": []
     }
   ]
 }
