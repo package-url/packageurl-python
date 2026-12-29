@@ -142,9 +142,7 @@ class BasePurlType:
                 message=f"Namespace is not lowercased for purl type: {cls.type!r}",
             )
 
-        if purl.namespace and any(
-            segment in (".", "..") for segment in purl.namespace.split("/")
-        ):
+        if purl.namespace and any(segment in (".", "..") for segment in purl.namespace.split("/")):
             yield ValidationMessage(
                 severity=ValidationSeverity.ERROR,
                 message=f"Namespace contains a '.' or '..' path segment: {purl.namespace!r}",
