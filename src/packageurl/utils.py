@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (c) the purl authors
 # SPDX-License-Identifier: MIT
@@ -24,9 +23,6 @@
 # Visit https://github.com/package-url/packageurl-python for support and
 # download.
 
-from typing import Optional
-from typing import Union
-
 from packageurl import PackageURL
 
 
@@ -46,7 +42,7 @@ def get_golang_purl(go_package: str):
     # https://github.com/moby/moby/blob/6c10086976d07d4746e03dcfd188972a2f07e1c9/vendor.mod#L51
     go_package = go_package.partition(" //")[0].strip()  # Remove the "// indirect" comment
     if "@" in go_package:
-        raise Exception(f"{go_package} should not contain ``@``")
+        raise ValueError(f"{go_package} should not contain ``@``")
     if " " in go_package:
         go_package, _, version = go_package.rpartition(" ")
     parts = go_package.split("/")
@@ -55,7 +51,7 @@ def get_golang_purl(go_package: str):
     return PackageURL(type="golang", namespace=namespace, name=name, version=version)
 
 
-def ensure_str(value: Optional[Union[str, bytes]]) -> Optional[str]:
+def ensure_str(value: str | bytes | None) -> str | None:
     if value is None:
         return None
     if isinstance(value, bytes):

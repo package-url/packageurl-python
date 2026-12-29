@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (c) the purl authors
 # SPDX-License-Identifier: MIT
@@ -75,7 +74,7 @@ def test_purl_to_lookups_include_empty_fields():
 
 
 def test_get_golang_purl():
-    assert None == get_golang_purl(None)
+    assert get_golang_purl(None) is None
     golang_purl_1 = get_golang_purl(
         "github.com/envoyproxy/go-control-plane/envoy/config/listener/v3"
     )
@@ -90,5 +89,5 @@ def test_get_golang_purl():
     assert "pkg:golang/github.com/grpc-ecosystem/go-grpc-middleware@v1.3.0" == str(golang_purl_2)
     golang_purl_3 = get_golang_purl("github.com/gorilla/mux v1.8.1 // indirect")
     assert "pkg:golang/github.com/gorilla/mux@v1.8.1" == str(golang_purl_3)
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         get_golang_purl("github.com/envoyproxy/go-control-plane/envoy/config/listener@v3.1")

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (c) the purl authors
 # SPDX-License-Identifier: MIT
@@ -52,7 +51,7 @@ limited to HTTP.
 """
 
 
-class Rule(object):
+class Rule:
     """
     A rule is a mapping between a pattern (typically a URI) and a callable
     (typically a function).
@@ -104,7 +103,7 @@ class MultipleRoutesDefined(TypeError):
     """
 
 
-class Router(object):
+class Router:
     """
     A router is:
     - a container for a route map, consisting of several rules, stored in an
@@ -203,7 +202,7 @@ class Router(object):
             # this can happen when multiple patterns match the same string
             # we raise an exception with enough debugging information
             pats = repr([r.pattern for r in candidates])
-            msg = "%(string)r matches multiple patterns %(pats)r" % locals()
+            msg = f"{string!r} matches multiple patterns {pats!r}"
             raise MultipleRoutesDefined(msg)
 
         return candidates[0].endpoint

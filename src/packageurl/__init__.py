@@ -33,8 +33,6 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import Optional
-from typing import Union
 from typing import overload
 from urllib.parse import quote as _percent_quote
 from urllib.parse import unquote as _percent_unquote
@@ -47,7 +45,7 @@ if TYPE_CHECKING:
     from typing import Literal
     from typing import Self
 
-    AnyStr = Union[str, bytes]
+    AnyStr = str | bytes
 
 # Python 3
 basestring = (bytes, str)
@@ -156,8 +154,8 @@ def normalize_namespace(
 
 def normalize_mlflow_name(
     name_str: str,
-    qualifiers: Union[str, bytes, dict[str, str], None],
-) -> Optional[str]:
+    qualifiers: str | bytes | dict[str, str] | None,
+) -> str | None:
     """MLflow purl names are case-sensitive for Azure ML, it is case sensitive and must be kept as-is in the package URL
     For Databricks, it is case insensitive and must be lowercased in the package URL"""
     repo_url = normalize_qualifiers(qualifiers, encode=False).get("repository_url")
@@ -170,10 +168,10 @@ def normalize_mlflow_name(
 
 def normalize_name(
     name: AnyStr | None,
-    qualifiers: Union[Union[str, bytes], dict[str, str], None],
+    qualifiers: str | bytes | dict[str, str] | None,
     ptype: str | None,
     encode: bool | None = True,
-) -> Optional[str]:
+) -> str | None:
     if not name:
         return None
 
@@ -218,7 +216,7 @@ def normalize_name(
 
 
 def normalize_version(
-    version: AnyStr | None, ptype: Optional[Union[str, bytes]], encode: bool | None = True
+    version: AnyStr | None, ptype: str | bytes | None, encode: bool | None = True
 ) -> str | None:
     if not version:
         return None
@@ -447,11 +445,11 @@ class PackageURL(
             )
 
         type_final: str
-        namespace_final: Optional[str]
+        namespace_final: str | None
         name_final: str
-        version_final: Optional[str]
+        version_final: str | None
         qualifiers_final: dict[str, str]
-        subpath_final: Optional[str]
+        subpath_final: str | None
 
         if isinstance(qualifiers, basestring):
             # A qualifiers string is percent-encoded, as returned by to_dict(encode=True)
@@ -550,7 +548,7 @@ class PackageURL(
 
         return "".join(purl)
 
-    def validate(self, strict: bool = False) -> list["ValidationMessage"]:
+    def validate(self, strict: bool = False) -> list[ValidationMessage]:
         """
         Validate this PackageURL object and return a list of validation error messages.
         """
@@ -574,13 +572,12 @@ class PackageURL(
         return list(validator_class.validate(purl=self, strict=strict))  # type: ignore[no-untyped-call]
 
     @classmethod
-    def validate_string(cls, purl: str, strict: bool = False) -> list["ValidationMessage"]:
+    def validate_string(cls, purl: str, strict: bool = False) -> list[ValidationMessage]:
         """
         Validate a PURL string and return a list of validation error messages.
         """
         try:
             purl_obj = cls.from_string(purl, normalize_purl=not strict)
-            assert isinstance(purl_obj, PackageURL)
             return purl_obj.validate(strict=strict)
         except ValueError as e:
             return [

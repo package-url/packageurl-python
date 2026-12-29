@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (c) the purl authors
 # SPDX-License-Identifier: MIT
@@ -24,6 +23,7 @@
 # Visit https://github.com/package-url/packageurl-python for support and
 # download.
 
+import contextlib
 import json
 import os
 import re
@@ -47,7 +47,7 @@ def create_test_function(
     namespace,
     version,
     qualifiers,
-    subpath,  # NOQA
+    subpath,
     test_func_prefix="test_purl_pkg_",
     **kwargs,
 ):
@@ -71,10 +71,8 @@ def create_test_function(
             except ValueError:
                 pass
 
-            try:
+            with contextlib.suppress(ValueError):
                 PackageURL(type, namespace, name, version, qualifiers, subpath)
-            except ValueError:
-                pass
 
     else:
 
@@ -160,7 +158,7 @@ class NormalizePurlTest(unittest.TestCase):
 
     def test_create_PackageURL_from_qualifiers_string(self):
         canonical_purl = "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repository_url=repo.spring.io%2Frelease"
-        type = "maven"  # NOQA
+        type = "maven"
         namespace = "org.apache.xmlgraphics"
         name = "batik-anim"
         version = "1.9.1"
@@ -172,7 +170,7 @@ class NormalizePurlTest(unittest.TestCase):
 
     def test_create_PackageURL_from_qualifiers_dict(self):
         canonical_purl = "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repository_url=repo.spring.io%2Frelease"
-        type = "maven"  # NOQA
+        type = "maven"
         namespace = "org.apache.xmlgraphics"
         name = "batik-anim"
         version = "1.9.1"
