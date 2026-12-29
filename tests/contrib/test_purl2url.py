@@ -129,6 +129,8 @@ def test_purl2url_get_download_url():
         "pkg:bitbucket/birkenfeld": None,
         "pkg:pypi/sortedcontainers@2.4.0": None,
         "pkg:composer/psr/log@1.1.3": None,
+        "pkg:swift/github.com/apple/swift-nio": None,
+        "pkg:swift/swift-nio@2.0.0": None,
     }
 
     for purl, url in purls_url.items():
