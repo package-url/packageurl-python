@@ -67,6 +67,8 @@
   "https://www.yarnpkg.com/package/@invisionag": null,
   "https://www.yarnpkg.com/package/@invisionag/eslint-config-ivx": "pkg:npm/%40invisionag/eslint-config-ivx",
   "https://www.yarnpkg.com/package/@invisionag%2feslint-config-ivx": "pkg:npm/%40invisionag/eslint-config-ivx",
+  "https://registry.npmjs.org/foo/-/foo-1.0.0-foo.1.tgz": "pkg:npm/foo@1.0.0-foo.1",
+  "https://registry.npmjs.org/@scope/foo/-/foo-1.0.0-foo.1.tgz": "pkg:npm/%40scope/foo@1.0.0-foo.1",
   "https://registry.npmjs.org/automatta/-/automatta-0.0.1.tgz": "pkg:npm/automatta@0.0.1",
   "http://registry.npmjs.org/1to2/-/1to2-1.0.0.tgz": "pkg:npm/1to2@1.0.0",
   "http://registry.npmjs.org/abbrev/-/abbrev-1.0.9.tgz": "pkg:npm/abbrev@1.0.9",
