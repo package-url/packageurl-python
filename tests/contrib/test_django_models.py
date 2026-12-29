@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-#
 # Copyright (c) the purl authors
 # SPDX-License-Identifier: MIT
 #
@@ -24,18 +22,9 @@
 # Visit https://github.com/package-url/packageurl-python for support and
 # download.
 
-import django
-from django.conf import settings
+from django.db import connection
 
 import pytest
-
-settings.configure(
-    DATABASES={"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
-)
-django.setup()
-
-from django.db import connection
-from django.db import models
 
 from packageurl.contrib.django.models import PACKAGE_URL_FIELDS
 from packageurl.contrib.django.models import PackageURLMixin
