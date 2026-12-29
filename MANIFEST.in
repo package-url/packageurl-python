@@ -1,8 +1,9 @@
 graft src
 graft tests
-graft spec
+graft spec/tests
 
 include mit.LICENSE
+include spec/LICENSE
 include setup.py
 include setup.cfg
 include README.rst
