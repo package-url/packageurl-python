@@ -144,13 +144,15 @@ def normalize_namespace(
         "qpkg",
         "alpm",
         "apk",
+        "deb",
+        "rpm",
         "hex",
         "brew",
         "vscode-extension",
         "yocto",
     ):
         namespace_str = namespace_str.lower()
-    if ptype and ptype in ("cpan"):
+    if ptype == "cpan":
         namespace_str = namespace_str.upper()
     segments = [seg for seg in namespace_str.split("/") if seg.strip()]
     segments_quoted = map(get_quoter(encode), segments)
@@ -163,17 +165,11 @@ def normalize_mlflow_name(
 ) -> Optional[str]:
     """MLflow purl names are case-sensitive for Azure ML, it is case sensitive and must be kept as-is in the package URL
     For Databricks, it is case insensitive and must be lowercased in the package URL"""
-    if isinstance(qualifiers, dict):
-        repo_url = qualifiers.get("repository_url")
-        if repo_url and "azureml" in repo_url.lower():
-            return name_str
-        if repo_url and "databricks" in repo_url.lower():
-            return name_str.lower()
-    if isinstance(qualifiers, str):
-        if "azureml" in qualifiers.lower():
-            return name_str
-        if "databricks" in qualifiers.lower():
-            return name_str.lower()
+    repo_url = normalize_qualifiers(qualifiers, encode=False).get("repository_url")
+    if repo_url and "azureml" in repo_url.lower():
+        return name_str
+    if repo_url and "databricks" in repo_url.lower():
+        return name_str.lower()
     return name_str
 
 
@@ -195,7 +191,7 @@ def normalize_name(
     quoter = get_quoter(encode)
     name_str = quoter(name_str)
     name_str = name_str.strip().strip("/")
-    if ptype and ptype in ("mlflow"):
+    if ptype == "mlflow":
         return normalize_mlflow_name(name_str, qualifiers)
     if ptype in (
         "bitbucket",
@@ -207,6 +203,7 @@ def normalize_name(
         "oci",
         "alpm",
         "apk",
+        "deb",
         "bitnami",
         "hex",
         "pub",
@@ -640,9 +637,9 @@ class PackageURL(
         # and authority.
         # Other libraries do not care about this.
         # See https://github.com/package-url/packageurl-python/issues/152#issuecomment-2637692538
-        # We do + ":" + to put the colon back that urlsplit removed.
+        # We put back the "//" and ":" that urlsplit removed.
         if authority:
-            path = authority + ":" + path
+            path = "//" + authority + path
 
         if scheme:
             # This is a way to preserve the casing of the original scheme
