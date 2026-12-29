@@ -204,6 +204,18 @@
     "is_invalid": false
   },
   {
+    "description": "pypi versions are not case sensitive",
+    "purl": "pkg:pypi/django@5.0RC1",
+    "canonical_purl": "pkg:pypi/django@5.0rc1",
+    "type": "pypi",
+    "namespace": null,
+    "name": "django",
+    "version": "5.0RC1",
+    "qualifiers": null,
+    "subpath": null,
+    "is_invalid": false
+  },
+  {
     "description": "pypi names have special rules and not case sensitive",
     "purl": "pkg:PYPI/Django_package@1.11.1.dev1",
     "canonical_purl": "pkg:pypi/django-package@1.11.1.dev1",

@@ -235,7 +235,7 @@ def normalize_version(
     version_str = version_str.strip()
     if encode is False:
         version_str = unquote(version_str)
-    if ptype and isinstance(ptype, str) and ptype in ("huggingface", "oci", "vscode-extension"):
+    if ptype in ("huggingface", "oci", "pypi", "vscode-extension"):
         version_str = version_str.lower()
     if encode:
         version_str = quote(version_str)
