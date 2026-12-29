@@ -360,8 +360,11 @@ def build_rubygems_download_url(purl):
 
     name = purl_data.name
     version = purl_data.version
+    platform = purl_data.qualifiers.get("platform")
 
     if name and version:
+        if platform and platform != "ruby":
+            version = f"{version}-{platform}"
         return f"https://rubygems.org/downloads/{name}-{version}.gem"
 
 

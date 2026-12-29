@@ -81,6 +81,8 @@ def test_purl2url_get_download_url():
         # Generated
         "pkg:cargo/rand@0.7.2": "https://static.crates.io/crates/rand/rand-0.7.2.crate",
         "pkg:gem/bundler@2.3.23": "https://rubygems.org/downloads/bundler-2.3.23.gem",
+        "pkg:gem/bundler@2.3.23?platform=ruby": "https://rubygems.org/downloads/bundler-2.3.23.gem",
+        "pkg:gem/ffi@1.17.0?platform=x86_64-linux-gnu": "https://rubygems.org/downloads/ffi-1.17.0-x86_64-linux-gnu.gem",
         "pkg:npm/is-npm@1.0.0": "https://registry.npmjs.org/is-npm/-/is-npm-1.0.0.tgz",
         "pkg:npm/@clayui/tooltip@3.1.0": "https://registry.npmjs.org/@clayui/tooltip/-/tooltip-3.1.0.tgz",
         "pkg:npm/%40clayui/tooltip@3.1.0": "https://registry.npmjs.org/@clayui/tooltip/-/tooltip-3.1.0.tgz",
