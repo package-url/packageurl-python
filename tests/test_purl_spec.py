@@ -84,14 +84,45 @@ with open(spec_file_path, "r", encoding="utf-8") as f:
 all_tests = [load_test_case(tc) for tc in test_cases["tests"]]
 parse_tests = [t for t in all_tests if t.test_type == "parse"]
 build_tests = [t for t in all_tests if t.test_type == "build"]
+validate_tests = [t for t in all_tests if t.test_type == "validate"]
 
 SPEC_DIR = os.path.join(os.path.dirname(__file__), "..", "spec", "tests", "types")
-spec_dict = load_spec_files(SPEC_DIR)
+# The validation cases are not part of the purl-spec test suite.
+DATA_DIR = os.path.join(current_dir, "data")
+spec_dict = {**load_spec_files(SPEC_DIR), **load_spec_files(DATA_DIR)}
+
+# Invalid cases of the purl-spec v1.1.1, as (test_type, purl): reason.
+GIT_NAME_REASON = "Slash in git names: https://github.com/package-url/purl-spec/pull/1057"
+GIT_CASE_REASON = "git is case sensitive: https://github.com/package-url/purl-spec/pull/1101"
+PYPI_REASON = "Message set as subpath, fixed after v1.1.1"
+FORGEJO_PURL = "pkg:git/codeberg.org/forgejo/forgejo@a72d2c07cfca03b55371089de6aa230d8c951fa0"
+INVALID_SPEC_CASES = {
+    ("validate", "pkg:git/github/Package-url/purl-Spec@244fd47e07d1004f0aed9c"): GIT_CASE_REASON,
+    ("parse", FORGEJO_PURL): GIT_NAME_REASON,
+    ("build", FORGEJO_PURL): GIT_NAME_REASON,
+    ("parse", f"{FORGEJO_PURL}#options/locale_readme.md"): GIT_NAME_REASON,
+    ("build", f"{FORGEJO_PURL}#options/locale_readme.md"): GIT_NAME_REASON,
+    ("parse", "pkg:pypi/My.PyPI_.--._Package@1.11.1.dev1"): PYPI_REASON,
+    ("build", "pkg:pypi/my-pypi-package@1.11.1.dev1"): PYPI_REASON,
+}
+
+
+def get_case_description(case: PurlTestCase):
+    return case.description
+
+
+def get_case_marks(case: PurlTestCase):
+    purl = case.expected_output if case.test_type == "build" else case.input
+    reason = INVALID_SPEC_CASES.get((case.test_type, purl))
+    return [pytest.mark.xfail(reason=reason, strict=True)] if reason else []
+
 
 flattened_cases = []
 for filename, cases in spec_dict.items():
     for case in cases:
-        flattened_cases.append((filename, case.description, case))
+        flattened_cases.append(
+            pytest.param(filename, case.description, case, marks=get_case_marks(case))
+        )
 
 # The pinned purl-spec revision predates the CPAN type definition update in
 # package-url/purl-spec#420. These old validation expectations conflict with the
@@ -143,6 +174,15 @@ def test_build(case: PurlTestCase):
 
 
 @pytest.mark.parametrize(
+    "case",
+    validate_tests,
+    ids=get_case_description,
+)
+def test_validate(case: PurlTestCase):
+    run_test_case(case)
+
+
+@pytest.mark.parametrize(
     "filename,description,case",
     flattened_cases,
     ids=lambda v: v[1] if isinstance(v, tuple) else str(v),
@@ -175,7 +215,7 @@ def run_test_case(case: PurlTestCase):
             assert not purl.qualifiers
         assert purl.subpath == expected["subpath"]
 
-    elif case.test_type == "roundtrip":
+    elif case.test_type == "validate":
         purl = PackageURL.from_string(case.input)
         assert purl.to_string() == case.expected_output
 
@@ -202,3 +242,6 @@ def run_test_case(case: PurlTestCase):
             assert messages == case.expected_output
         else:
             assert not messages
+
+    else:
+        raise ValueError(f"Unsupported test type: {case.test_type!r}")
