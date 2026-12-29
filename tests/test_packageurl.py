@@ -33,6 +33,7 @@ import pytest
 
 from packageurl import PackageURL
 from packageurl import normalize
+from packageurl import normalize_name
 from packageurl import normalize_qualifiers
 
 
@@ -149,7 +150,7 @@ build_tests()
 class NormalizePurlTest(unittest.TestCase):
     def test_normalize_qualifiers_as_string(self):
         qualifiers_as_dict = {"classifier": "sources", "repository_url": "repo.spring.io/release"}
-        qualifiers_as_string = "classifier=sources&repository_url=repo.spring.io/release"
+        qualifiers_as_string = "classifier=sources&repository_url=repo.spring.io%2Frelease"
         assert qualifiers_as_string == normalize_qualifiers(qualifiers_as_dict, encode=True)
 
     def test_normalize_qualifiers_as_dict(self):
@@ -158,7 +159,7 @@ class NormalizePurlTest(unittest.TestCase):
         assert qualifiers_as_dict == normalize_qualifiers(qualifiers_as_string, encode=False)
 
     def test_create_PackageURL_from_qualifiers_string(self):
-        canonical_purl = "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repository_url=repo.spring.io/release"
+        canonical_purl = "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repository_url=repo.spring.io%2Frelease"
         type = "maven"  # NOQA
         namespace = "org.apache.xmlgraphics"
         name = "batik-anim"
@@ -170,7 +171,7 @@ class NormalizePurlTest(unittest.TestCase):
         assert canonical_purl == purl.to_string()
 
     def test_create_PackageURL_from_qualifiers_dict(self):
-        canonical_purl = "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repository_url=repo.spring.io/release"
+        canonical_purl = "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repository_url=repo.spring.io%2Frelease"
         type = "maven"  # NOQA
         namespace = "org.apache.xmlgraphics"
         name = "batik-anim"
@@ -193,11 +194,11 @@ class NormalizePurlTest(unittest.TestCase):
             encode=True,
         )
         expected = (
-            "n%c3%bacleo/n%c3%bacleo",
+            "n%c3%bacleo%2fn%c3%bacleo",
             "n%C3%BAcleo/n%C3%BAcleo",
-            "n%C3%BAcleo/n%C3%BAcleo",
-            "n%C3%BAcleo/n%C3%BAcleo",
-            "a=n%C3%BAcleo/n%C3%BAcleo",
+            "n%C3%BAcleo%2Fn%C3%BAcleo",
+            "n%C3%BAcleo%2Fn%C3%BAcleo",
+            "a=n%C3%BAcleo%2Fn%C3%BAcleo",
             "n%C3%BAcleo/n%C3%BAcleo",
         )
         assert expected == normal
@@ -235,14 +236,45 @@ class NormalizePurlTest(unittest.TestCase):
             encode=True,
         )
         expected = (
+            "n%25c3%25bacleo%2fn%25c3%25bacleo",
             "n%25c3%25bacleo/n%25c3%25bacleo",
-            "n%25c3%25bacleo/n%25c3%25bacleo",
-            "n%25c3%25bacleo/n%25c3%25bacleo",
-            "n%25c3%25bacleo/n%25c3%25bacleo",
-            "a=n%25c3%25bacleo/n%25c3%25bacleo",
+            "n%25c3%25bacleo%2Fn%25c3%25bacleo",
+            "n%25c3%25bacleo%2Fn%25c3%25bacleo",
+            "a=n%25c3%25bacleo%2Fn%25c3%25bacleo",
             "n%25c3%25bacleo/n%25c3%25bacleo",
         )
         assert expected == normal
+
+    def test_normalize_name_strips_slashes_before_encoding(self):
+        assert "foo%2Fbar" == normalize_name("/foo/bar/", None, "generic", encode=True)
+
+    def test_name_and_version_with_slash_roundtrip(self):
+        purl = PackageURL(type="generic", namespace="a", name="b/c", version="v/1")
+        assert "pkg:generic/a/b%2Fc@v%2F1" == purl.to_string()
+        assert purl == PackageURL.from_string(purl.to_string())
+
+    def test_percent_escapes_are_not_lowercased(self):
+        assert "pkg:brew/dvd%2Brw-tools" == PackageURL("brew", None, "DVD+rw-tools").to_string()
+        assert "pkg:oci/a@b%2Fc" == PackageURL("oci", None, "a", "B/C").to_string()
+
+    def test_case_insensitive_types_are_lowercased(self):
+        purl = PackageURL.from_string("pkg:vscode-extension/Red-Hat/Java@1.0-RC")
+        assert "pkg:vscode-extension/red-hat/java@1.0-rc" == purl.to_string()
+        assert "pkg:otp/hex@2.1.1-RC" == PackageURL("otp", None, "Hex", "2.1.1-RC").to_string()
+        assert "pkg:yocto/core/Glibc" == PackageURL("yocto", "Core", "Glibc").to_string()
+        purl = PackageURL("chrome-extension", None, "DLPNGALGNEFJEIEFHMPKLPFIOHADPGLK")
+        assert "pkg:chrome-extension/dlpngalgnefjeiefhmpklpfiohadpglk" == purl.to_string()
+
+    def test_version_normalization_ignores_the_type_case(self):
+        assert "1.0-rc" == PackageURL("VSCode-Extension", "a", "b", "1.0-RC").version
+
+    def test_encoded_qualifiers_string_is_decoded(self):
+        purl_string = "pkg:maven/a/b@1?repository_url=https:%2F%2Frepo.example.com%2Fm2%3Fa%3Db"
+        purl = PackageURL.from_string(purl_string)
+        encoded = purl.to_dict(encode=True)
+        assert "repository_url=https:%2F%2Frepo.example.com%2Fm2%3Fa%3Db" == encoded["qualifiers"]
+        assert purl == PackageURL(**encoded)
+        assert purl_string == PackageURL(**encoded).to_string()
 
     def test_qualifiers_must_be_key_value_pairs(self):
         purl = "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?this+is+not+a+key_value"
