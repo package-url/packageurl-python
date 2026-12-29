@@ -46,9 +46,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from collections.abc import Iterable
     from typing import ClassVar
-
-    from typing_extensions import Literal
-    from typing_extensions import Self
+    from typing import Literal
+    from typing import Self
 
     AnyStr = Union[str, bytes]
 
