@@ -101,6 +101,7 @@ class BasePurlType:
         yield from cls._validate_namespace(purl)
         yield from cls._validate_name(purl)
         yield from cls._validate_version(purl)
+        yield from cls._validate_path_segments(purl)
         if strict:
             yield from cls._validate_qualifiers(purl)
 
@@ -141,12 +142,6 @@ class BasePurlType:
                 message=f"Namespace is not lowercased for purl type: {cls.type!r}",
             )
 
-        if purl.namespace and any(segment in (".", "..") for segment in purl.namespace.split("/")):
-            yield ValidationMessage(
-                severity=ValidationSeverity.ERROR,
-                message=f"Namespace contains a '.' or '..' path segment: {purl.namespace!r}",
-            )
-
     @classmethod
     def _validate_name(cls, purl):
         from packageurl import ValidationMessage
@@ -158,12 +153,6 @@ class BasePurlType:
                 message=f"Name is not lowercased for purl type: {cls.type!r}",
             )
 
-        if purl.name in (".", ".."):
-            yield ValidationMessage(
-                severity=ValidationSeverity.ERROR,
-                message=f"Name cannot be a '.' or '..' path segment: {purl.name!r}",
-            )
-
     @classmethod
     def _validate_version(cls, purl):
         if not cls.version_case_sensitive and purl.version and purl.version.lower() != purl.version:
@@ -173,6 +162,23 @@ class BasePurlType:
             yield ValidationMessage(
                 severity=ValidationSeverity.WARNING,
                 message=f"Version is not lowercased for purl type: {cls.type!r}",
+            )
+
+    @classmethod
+    def _validate_path_segments(cls, purl):
+        from packageurl import ValidationMessage
+        from packageurl import ValidationSeverity
+
+        if purl.namespace and any(segment in (".", "..") for segment in purl.namespace.split("/")):
+            yield ValidationMessage(
+                severity=ValidationSeverity.ERROR,
+                message=f"Namespace contains a '.' or '..' path segment: {purl.namespace!r}",
+            )
+
+        if purl.name and any(segment in (".", "..") for segment in purl.name.split("/")):
+            yield ValidationMessage(
+                severity=ValidationSeverity.ERROR,
+                message=f"Name contains a '.' or '..' path segment: {purl.name!r}",
             )
 
     @classmethod
@@ -188,7 +194,7 @@ class BasePurlType:
                 purl.version,
                 purl.qualifiers,
                 purl.subpath,
-                encode=False,
+                encode=None,
             )
         )
 
@@ -381,8 +387,8 @@ class ConanTypeDefinition(BasePurlType):
     default_repository_url = "https://center.conan.io"
     namespace_requirement = "optional"
     allowed_qualifiers = {"channel", "rrev", "user", "repository_url", "prev"}
-    namespace_case_sensitive = False
-    name_case_sensitive = False
+    namespace_case_sensitive = True
+    name_case_sensitive = True
     version_case_sensitive = True
     purl_pattern = "pkg:conan/.*"
 
@@ -396,7 +402,7 @@ class CondaTypeDefinition(BasePurlType):
     namespace_requirement = "prohibited"
     allowed_qualifiers = {"channel", "build", "subdir", "repository_url", "type"}
     namespace_case_sensitive = False
-    name_case_sensitive = False
+    name_case_sensitive = True
     version_case_sensitive = True
     purl_pattern = "pkg:conda/.*"
 
@@ -472,8 +478,8 @@ class DockerTypeDefinition(BasePurlType):
     default_repository_url = "https://hub.docker.com"
     namespace_requirement = "optional"
     allowed_qualifiers = {"repository_url"}
-    namespace_case_sensitive = False
-    name_case_sensitive = False
+    namespace_case_sensitive = True
+    name_case_sensitive = True
     version_case_sensitive = True
     purl_pattern = "pkg:docker/.*"
 
@@ -487,7 +493,7 @@ class GemTypeDefinition(BasePurlType):
     namespace_requirement = "prohibited"
     allowed_qualifiers = {"repository_url", "platform"}
     namespace_case_sensitive = False
-    name_case_sensitive = False
+    name_case_sensitive = True
     version_case_sensitive = True
     purl_pattern = "pkg:gem/.*"
 
@@ -500,8 +506,8 @@ class GenericTypeDefinition(BasePurlType):
     default_repository_url = ""
     namespace_requirement = "optional"
     allowed_qualifiers = {"checksum", "download_url"}
-    namespace_case_sensitive = False
-    name_case_sensitive = False
+    namespace_case_sensitive = True
+    name_case_sensitive = True
     version_case_sensitive = True
     purl_pattern = "pkg:generic/.*"
 
@@ -655,9 +661,22 @@ class MlflowTypeDefinition(BasePurlType):
     namespace_requirement = "prohibited"
     allowed_qualifiers = {"repository_url", "run_id", "model_uuid"}
     namespace_case_sensitive = False
-    name_case_sensitive = False
+    name_case_sensitive = True
     version_case_sensitive = True
     purl_pattern = "pkg:mlflow/.*"
+
+    @classmethod
+    def validate_using_type_rules(cls, purl, strict=False):
+        from packageurl import ValidationMessage
+        from packageurl import ValidationSeverity
+        from packageurl import normalize_mlflow_name
+
+        # The case sensitivity depends on the server.
+        if purl.name != normalize_mlflow_name(purl.name, purl.qualifiers):
+            yield ValidationMessage(
+                severity=ValidationSeverity.WARNING,
+                message=f"Name is not lowercased for purl type: {cls.type!r}",
+            )
 
 
 class NpmTypeDefinition(BasePurlType):
@@ -801,7 +820,7 @@ class QpkgTypeDefinition(BasePurlType):
     namespace_requirement = "required"
     allowed_qualifiers = {"repository_url"}
     namespace_case_sensitive = False
-    name_case_sensitive = False
+    name_case_sensitive = True
     version_case_sensitive = True
     purl_pattern = "pkg:qpkg/.*"
 
