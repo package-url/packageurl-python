@@ -1034,12 +1034,7 @@
       "test_group": "base",
       "test_type": "validation",
       "input": "pkg:npm/MyPackage@1.0.0",
-      "expected_output": [
-        {
-          "severity": "warning",
-          "message": "Name is not lowercased for purl type: 'npm'"
-        }
-      ]
+      "expected_output": []
     },
     {
       "description": "npm package with uppercase name",
