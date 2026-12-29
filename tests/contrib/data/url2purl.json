@@ -290,5 +290,10 @@
   "https://packagemanager.rstudio.com/cran/2022-06-23/src/contrib/curl_4.3.2.tar.gz": "pkg:cran/curl@4.3.2?download_url=https:%2F%2Fpackagemanager.rstudio.com%2Fcran%2F2022-06-23%2Fsrc%2Fcontrib%2Fcurl_4.3.2.tar.gz",
   "https://github.com/TG1999/first_repo/commit/98e516011d6e096e25247b82fc5f196bbeecff10": "pkg:github/tg1999/first_repo@98e516011d6e096e25247b82fc5f196bbeecff10",
   "https://gitlab.com/TG1999/first_repo/-/commit/bf04e5f289885cf2f20a92b387bcc6df33e30809": "pkg:gitlab/tg1999/first_repo@bf04e5f289885cf2f20a92b387bcc6df33e30809",
-  "https://bitbucket.org/TG1999/first_repo/commits/16a60c4a74ef477cd8c16ca82442eaab2fbe8c86": "pkg:bitbucket/tg1999/first_repo@16a60c4a74ef477cd8c16ca82442eaab2fbe8c86"
+  "https://bitbucket.org/TG1999/first_repo/commits/16a60c4a74ef477cd8c16ca82442eaab2fbe8c86": "pkg:bitbucket/tg1999/first_repo@16a60c4a74ef477cd8c16ca82442eaab2fbe8c86",
+  "oci://ghcr.io/debian/debian:bookworm": "pkg:oci/debian?repository_url=ghcr.io%2Fdebian%2Fdebian&tag=bookworm",
+  "oci://localhost:5000/helm-charts/mychart": "pkg:oci/mychart?repository_url=localhost:5000%2Fhelm-charts%2Fmychart",
+  "oci://localhost:5000/helm-charts/mychart:0.0.11@sha256:0b2de98e6bbd26066fbc1730aa7f8ec8b2cc433235139e4c3bbe0acd8737db4b": "pkg:oci/mychart@sha256:0b2de98e6bbd26066fbc1730aa7f8ec8b2cc433235139e4c3bbe0acd8737db4b?repository_url=localhost:5000%2Fhelm-charts%2Fmychart&tag=0.0.11",
+  "oci://docker.io/library/debian@sha256:0b2de98e6bbd26066fbc1730aa7f8ec8b2cc433235139e4c3bbe0acd8737db4b": "pkg:oci/debian@sha256:0b2de98e6bbd26066fbc1730aa7f8ec8b2cc433235139e4c3bbe0acd8737db4b?repository_url=docker.io%2Flibrary%2Fdebian",
+  "oci://localhost:5000": null
 }

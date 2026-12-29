@@ -790,3 +790,22 @@ def build_generic_google_code_archive_purl(uri):
                 name=name,
                 qualifiers={"download_url": uri},
             )
+
+
+@purl_router.route("oci://.*")
+def build_oci_purl(uri):
+    # oci://ghcr.io/stefanprodan/charts/podinfo:6.5.0@sha256:<digest>
+    oci_pattern = (
+        r"^oci://(?P<repository_url>[^@]+/(?P<name>[^/:@]+))"
+        r"(:(?P<tag>[^/:@]+))?"
+        r"(@(?P<version>[^/@]+))?$"
+    )
+
+    match = re.match(oci_pattern, uri)
+    if match:
+        return PackageURL(
+            type="oci",
+            name=match["name"],
+            version=match["version"],
+            qualifiers={"repository_url": match["repository_url"], "tag": match["tag"]},
+        )
