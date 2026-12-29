@@ -80,10 +80,9 @@ def quote(s: AnyStr) -> str:
     byte or unicode string.
     """
     s_bytes = s.encode("utf-8") if isinstance(s, str) else s
-    quoted = _percent_quote(s_bytes)
+    quoted = _percent_quote(s_bytes, safe=":")
     if not isinstance(quoted, str):
         quoted = quoted.decode("utf-8")
-    quoted = quoted.replace("%3A", ":")
     return quoted
 
 
@@ -185,6 +184,11 @@ def normalize_name(
     if not name:
         return None
 
+    if encode:
+        # The type rules apply to the decoded name, not to its percent-escapes.
+        name_norm = normalize_name(name, qualifiers, ptype, encode=None)
+        return quote(name_norm) if name_norm else None
+
     name_str = name if isinstance(name, str) else name.decode("utf-8")
     quoter = get_quoter(encode)
     name_str = quoter(name_str)
@@ -223,10 +227,13 @@ def normalize_version(
         return None
 
     version_str = version if isinstance(version, str) else version.decode("utf-8")
-    quoter = get_quoter(encode)
-    version_str = quoter(version_str.strip())
+    version_str = version_str.strip()
+    if encode is False:
+        version_str = unquote(version_str)
     if ptype and isinstance(ptype, str) and ptype in ("huggingface", "oci"):
-        return version_str.lower()
+        version_str = version_str.lower()
+    if encode:
+        version_str = quote(version_str)
     return version_str or None
 
 
@@ -450,6 +457,9 @@ class PackageURL(
         subpath_final: Optional[str]
 
         if normalize_purl:
+            if isinstance(qualifiers, basestring):
+                # A qualifiers string is percent-encoded, as returned by to_dict(encode=True)
+                qualifiers = normalize_qualifiers(qualifiers, encode=False)
             (
                 type_final,
                 namespace_final,
