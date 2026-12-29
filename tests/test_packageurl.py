@@ -251,6 +251,21 @@ class NormalizePurlTest(unittest.TestCase):
         assert "pkg:generic/a/b%2Fc@v%2F1" == purl.to_string()
         assert purl == PackageURL.from_string(purl.to_string())
 
+    def test_percent_escapes_are_not_lowercased(self):
+        assert "pkg:brew/dvd%2Brw-tools" == PackageURL("brew", None, "DVD+rw-tools").to_string()
+        assert "pkg:oci/a@b%2Fc" == PackageURL("oci", None, "a", "B/C").to_string()
+
+    def test_case_insensitive_types_are_lowercased(self):
+        purl = PackageURL.from_string("pkg:vscode-extension/Red-Hat/Java@1.0-RC")
+        assert "pkg:vscode-extension/red-hat/java@1.0-rc" == purl.to_string()
+        assert "pkg:otp/hex@2.1.1-RC" == PackageURL("otp", None, "Hex", "2.1.1-RC").to_string()
+        assert "pkg:yocto/core/Glibc" == PackageURL("yocto", "Core", "Glibc").to_string()
+        purl = PackageURL("chrome-extension", None, "DLPNGALGNEFJEIEFHMPKLPFIOHADPGLK")
+        assert "pkg:chrome-extension/dlpngalgnefjeiefhmpklpfiohadpglk" == purl.to_string()
+
+    def test_version_normalization_ignores_the_type_case(self):
+        assert "1.0-rc" == PackageURL("VSCode-Extension", "a", "b", "1.0-RC").version
+
     def test_encoded_qualifiers_string_is_decoded(self):
         purl_string = "pkg:maven/a/b@1?repository_url=https:%2F%2Frepo.example.com%2Fm2%3Fa%3Db"
         purl = PackageURL.from_string(purl_string)

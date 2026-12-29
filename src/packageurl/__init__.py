@@ -146,6 +146,9 @@ def normalize_namespace(
         "alpm",
         "apk",
         "hex",
+        "brew",
+        "vscode-extension",
+        "yocto",
     ):
         namespace_str = namespace_str.lower()
     if ptype and ptype in ("cpan"):
@@ -209,10 +212,14 @@ def normalize_name(
         "bitnami",
         "hex",
         "pub",
+        "brew",
+        "chrome-extension",
+        "otp",
+        "vscode-extension",
     ):
         name_str = name_str.lower()
     if ptype == "pypi":
-        name_str = name_str.replace("_", "-").lower()
+        name_str = re.sub(r"[-_.]+", "-", name_str)
     if ptype == "hackage":
         name_str = name_str.replace("_", "-")
     if ptype == "pub":
@@ -230,7 +237,7 @@ def normalize_version(
     version_str = version_str.strip()
     if encode is False:
         version_str = unquote(version_str)
-    if ptype and isinstance(ptype, str) and ptype in ("huggingface", "oci"):
+    if ptype and isinstance(ptype, str) and ptype in ("huggingface", "oci", "vscode-extension"):
         version_str = version_str.lower()
     if encode:
         version_str = quote(version_str)
@@ -392,7 +399,7 @@ def normalize(
     type_norm = normalize_type(type, encode)
     namespace_norm = normalize_namespace(namespace, type_norm, encode)
     name_norm = normalize_name(name, qualifiers, type_norm, encode)
-    version_norm = normalize_version(version, type, encode)
+    version_norm = normalize_version(version, type_norm, encode)
     qualifiers_norm = normalize_qualifiers(qualifiers, encode)
     subpath_norm = normalize_subpath(subpath, encode)
     return type_norm, namespace_norm, name_norm, version_norm, qualifiers_norm, subpath_norm
