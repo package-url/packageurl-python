@@ -168,6 +168,30 @@
     "is_invalid": false
   },
   {
+    "description": "npm names and scopes are case sensitive",
+    "purl": "pkg:npm/%40Scope/MyPackage@1.0.0",
+    "canonical_purl": "pkg:npm/%40Scope/MyPackage@1.0.0",
+    "type": "npm",
+    "namespace": "@Scope",
+    "name": "MyPackage",
+    "version": "1.0.0",
+    "qualifiers": null,
+    "subpath": null,
+    "is_invalid": false
+  },
+  {
+    "description": "npm names and scopes are case sensitive",
+    "purl": "pkg:npm/%40Scope/MyPackage@1.0.0",
+    "canonical_purl": "pkg:npm/%40Scope/MyPackage@1.0.0",
+    "type": "npm",
+    "namespace": "@Scope",
+    "name": "MyPackage",
+    "version": "1.0.0",
+    "qualifiers": null,
+    "subpath": null,
+    "is_invalid": false
+  },
+  {
     "description": "nuget names are case sensitive",
     "purl": "pkg:Nuget/EnterpriseLibrary.Common@6.0.1304",
     "canonical_purl": "pkg:nuget/EnterpriseLibrary.Common@6.0.1304",
