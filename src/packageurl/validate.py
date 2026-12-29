@@ -261,6 +261,20 @@ class ApkTypeDefinition(BasePurlType):
     purl_pattern = "pkg:apk/.*"
 
 
+class BazelTypeDefinition(BasePurlType):
+    type = "bazel"
+    type_name = "Bazel modules"
+    description = """Bazel modules as specified at https://bazel.build/external/module"""
+    use_repository = True
+    default_repository_url = "https://bcr.bazel.build"
+    namespace_requirement = "prohibited"
+    allowed_qualifiers = {"repository_url"}
+    namespace_case_sensitive = True
+    name_case_sensitive = True
+    version_case_sensitive = True
+    purl_pattern = "pkg:bazel/.*"
+
+
 class BitbucketTypeDefinition(BasePurlType):
     type = "bitbucket"
     type_name = "Bitbucket"
@@ -289,6 +303,20 @@ class BitnamiTypeDefinition(BasePurlType):
     purl_pattern = "pkg:bitnami/.*"
 
 
+class BrewTypeDefinition(BasePurlType):
+    type = "brew"
+    type_name = "Homebrew"
+    description = """Homebrew packages for macOS and Linux"""
+    use_repository = True
+    default_repository_url = "https://formulae.brew.sh/"
+    namespace_requirement = "optional"
+    allowed_qualifiers = {"repository_url"}
+    namespace_case_sensitive = False
+    name_case_sensitive = False
+    version_case_sensitive = True
+    purl_pattern = "pkg:brew/.*"
+
+
 class CargoTypeDefinition(BasePurlType):
     type = "cargo"
     type_name = "Cargo"
@@ -301,6 +329,20 @@ class CargoTypeDefinition(BasePurlType):
     name_case_sensitive = True
     version_case_sensitive = True
     purl_pattern = "pkg:cargo/.*"
+
+
+class ChromeExtensionTypeDefinition(BasePurlType):
+    type = "chrome-extension"
+    type_name = "Chrome Browser Extensions"
+    description = """Chrome Browser Extensions. Note: there are currently no officially documented APIs, further there appears to be no way to query different versions of a package - there only seems to be responses on the latest version. To this end the version component of a chrome purl can be optional. Two known data sources are a sitemap which can be crawled to discover (some) extensions at https://chromewebstore.google.com/sitemap, and an 'updatecheck' API which you can read about here https://github.com/Rob--W/crxviewer , and perhaps here https://github.com/chromium/chromium/blob/main/docs/updater/protocol_3_1.md"""
+    use_repository = True
+    default_repository_url = "https://chromewebstore.google.com/"
+    namespace_requirement = "prohibited"
+    allowed_qualifiers = {"repository_url"}
+    namespace_case_sensitive = True
+    name_case_sensitive = False
+    version_case_sensitive = True
+    purl_pattern = "pkg:chrome-extension/.*"
 
 
 class CocoapodsTypeDefinition(BasePurlType):
@@ -464,6 +506,20 @@ class GenericTypeDefinition(BasePurlType):
     purl_pattern = "pkg:generic/.*"
 
 
+class GitTypeDefinition(BasePurlType):
+    type = "git"
+    type_name = "Git"
+    description = """Git-based source packages"""
+    use_repository = True
+    default_repository_url = ""
+    namespace_requirement = "required"
+    allowed_qualifiers = {"repository_url"}
+    namespace_case_sensitive = True
+    name_case_sensitive = True
+    version_case_sensitive = True
+    purl_pattern = "pkg:git/.*"
+
+
 class GithubTypeDefinition(BasePurlType):
     type = "github"
     type_name = "GitHub"
@@ -544,8 +600,22 @@ class HuggingfaceTypeDefinition(BasePurlType):
     allowed_qualifiers = {"repository_url"}
     namespace_case_sensitive = True
     name_case_sensitive = True
-    version_case_sensitive = True
+    version_case_sensitive = False
     purl_pattern = "pkg:huggingface/.*"
+
+
+class JuliaTypeDefinition(BasePurlType):
+    type = "julia"
+    type_name = "Julia Package"
+    description = """Julia packages"""
+    use_repository = True
+    default_repository_url = "https://github.com/JuliaRegistries/General"
+    namespace_requirement = "prohibited"
+    allowed_qualifiers = {"repository_url", "uuid"}
+    namespace_case_sensitive = True
+    name_case_sensitive = True
+    version_case_sensitive = True
+    purl_pattern = "pkg:julia/.*"
 
 
 class LuarocksTypeDefinition(BasePurlType):
@@ -628,8 +698,36 @@ class OciTypeDefinition(BasePurlType):
     allowed_qualifiers = {"repository_url", "tag", "arch"}
     namespace_case_sensitive = False
     name_case_sensitive = False
-    version_case_sensitive = True
+    version_case_sensitive = False
     purl_pattern = "pkg:oci/.*"
+
+
+class OpamTypeDefinition(BasePurlType):
+    type = "opam"
+    type_name = "Opam package"
+    description = """Opam packages"""
+    use_repository = True
+    default_repository_url = "https://opam.ocaml.org"
+    namespace_requirement = "prohibited"
+    allowed_qualifiers = {"repository_url"}
+    namespace_case_sensitive = True
+    name_case_sensitive = True
+    version_case_sensitive = True
+    purl_pattern = "pkg:opam/.*"
+
+
+class OtpTypeDefinition(BasePurlType):
+    type = "otp"
+    type_name = "BEAM/OTP Application"
+    description = "BEAM/OTP applications written in Elixir, Erlang, Gleam and other BEAM languages"
+    use_repository = False
+    default_repository_url = ""
+    namespace_requirement = "prohibited"
+    allowed_qualifiers = {"arch", "platform", "repository_url"}
+    namespace_case_sensitive = True
+    name_case_sensitive = False
+    version_case_sensitive = True
+    purl_pattern = "pkg:otp/.*"
 
 
 class PubTypeDefinition(BasePurlType):
@@ -676,7 +774,7 @@ class PypiTypeDefinition(BasePurlType):
     allowed_qualifiers = {"file_name", "repository_url"}
     namespace_case_sensitive = False
     name_case_sensitive = False
-    version_case_sensitive = True
+    version_case_sensitive = False
     purl_pattern = "pkg:pypi/.*"
 
     @classmethod
@@ -750,12 +848,63 @@ class SwiftTypeDefinition(BasePurlType):
     purl_pattern = "pkg:swift/.*"
 
 
+class VcpkgTypeDefinition(BasePurlType):
+    type = "vcpkg"
+    type_name = "Vcpkg C/C++ packages"
+    description = """Packages from the vcpkg C/C++ package manager."""
+    use_repository = True
+    default_repository_url = "https://github.com/microsoft/vcpkg/"
+    namespace_requirement = "prohibited"
+    allowed_qualifiers = {
+        "port_version",
+        "repository_revision",
+        "repository_url",
+        "triplet",
+        "vcs_url",
+    }
+    namespace_case_sensitive = True
+    name_case_sensitive = True
+    version_case_sensitive = True
+    purl_pattern = "pkg:vcpkg/.*"
+
+
+class VscodeExtensionTypeDefinition(BasePurlType):
+    type = "vscode-extension"
+    type_name = "VS Code Extension packages"
+    description = """VS Code Extension packages"""
+    use_repository = True
+    default_repository_url = "https://marketplace.visualstudio.com/vscode"
+    namespace_requirement = "required"
+    allowed_qualifiers = {"platform", "repository_url"}
+    namespace_case_sensitive = False
+    name_case_sensitive = False
+    version_case_sensitive = False
+    purl_pattern = "pkg:vscode-extension/.*"
+
+
+class YoctoTypeDefinition(BasePurlType):
+    type = "yocto"
+    type_name = "Yocto Project"
+    description = """Yocto Project recipes"""
+    use_repository = True
+    default_repository_url = ""
+    namespace_requirement = "optional"
+    allowed_qualifiers = {"layer_version", "repository_url"}
+    namespace_case_sensitive = False
+    name_case_sensitive = True
+    version_case_sensitive = True
+    purl_pattern = "pkg:yocto/.*"
+
+
 DEFINITIONS_BY_TYPE = {
     "alpm": AlpmTypeDefinition,
     "apk": ApkTypeDefinition,
+    "bazel": BazelTypeDefinition,
     "bitbucket": BitbucketTypeDefinition,
     "bitnami": BitnamiTypeDefinition,
+    "brew": BrewTypeDefinition,
     "cargo": CargoTypeDefinition,
+    "chrome-extension": ChromeExtensionTypeDefinition,
     "cocoapods": CocoapodsTypeDefinition,
     "composer": ComposerTypeDefinition,
     "conan": ConanTypeDefinition,
@@ -766,21 +915,28 @@ DEFINITIONS_BY_TYPE = {
     "docker": DockerTypeDefinition,
     "gem": GemTypeDefinition,
     "generic": GenericTypeDefinition,
+    "git": GitTypeDefinition,
     "github": GithubTypeDefinition,
     "golang": GolangTypeDefinition,
     "hackage": HackageTypeDefinition,
     "hex": HexTypeDefinition,
     "huggingface": HuggingfaceTypeDefinition,
+    "julia": JuliaTypeDefinition,
     "luarocks": LuarocksTypeDefinition,
     "maven": MavenTypeDefinition,
     "mlflow": MlflowTypeDefinition,
     "npm": NpmTypeDefinition,
     "nuget": NugetTypeDefinition,
     "oci": OciTypeDefinition,
+    "opam": OpamTypeDefinition,
+    "otp": OtpTypeDefinition,
     "pub": PubTypeDefinition,
     "pypi": PypiTypeDefinition,
     "qpkg": QpkgTypeDefinition,
     "rpm": RpmTypeDefinition,
     "swid": SwidTypeDefinition,
     "swift": SwiftTypeDefinition,
+    "vcpkg": VcpkgTypeDefinition,
+    "vscode-extension": VscodeExtensionTypeDefinition,
+    "yocto": YoctoTypeDefinition,
 }

@@ -33,6 +33,7 @@ from typing import Optional
 import pytest
 
 from packageurl import PackageURL
+from packageurl.validate import DEFINITIONS_BY_TYPE
 
 
 @dataclass
@@ -182,6 +183,11 @@ def test_package_type_case(filename, description, case: PurlTestCase):
             run_test_case(case)
     else:
         run_test_case(case)
+
+
+def test_all_spec_types_have_a_definition():
+    spec_types = {filename.removesuffix("-test.json") for filename in os.listdir(SPEC_DIR)}
+    assert not spec_types - set(DEFINITIONS_BY_TYPE)
 
 
 def run_test_case(case: PurlTestCase):

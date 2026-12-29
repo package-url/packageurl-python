@@ -571,7 +571,7 @@ class PackageURL(
             return [
                 ValidationMessage(
                     severity=ValidationSeverity.ERROR,
-                    message=f"Unexpected purl type: expected {self.type!r}",
+                    message=f"Unknown purl type: {self.type!r}",
                 )
             ]
         return list(validator_class.validate(purl=self, strict=strict))  # type: ignore[no-untyped-call]
