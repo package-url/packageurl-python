@@ -40,8 +40,6 @@ from urllib.parse import quote as _percent_quote
 from urllib.parse import unquote as _percent_unquote
 from urllib.parse import urlsplit as _urlsplit
 
-from packageurl.contrib.route import NoRouteAvailable
-
 if TYPE_CHECKING:
     from collections.abc import Callable
     from collections.abc import Iterable
@@ -79,10 +77,7 @@ def quote(s: AnyStr) -> str:
     byte or unicode string.
     """
     s_bytes = s.encode("utf-8") if isinstance(s, str) else s
-    quoted = _percent_quote(s_bytes, safe=":")
-    if not isinstance(quoted, str):
-        quoted = quoted.decode("utf-8")
-    return quoted
+    return _percent_quote(s_bytes, safe=":")
 
 
 def unquote(s: AnyStr) -> str:
@@ -90,10 +85,7 @@ def unquote(s: AnyStr) -> str:
     Return a percent-decoded unicode string, given an `s` byte or unicode
     string.
     """
-    unquoted = _percent_unquote(s)
-    if not isinstance(unquoted, str):
-        unquoted = unquoted.decode("utf-8")
-    return unquoted
+    return _percent_unquote(s)
 
 
 @overload
@@ -297,9 +289,6 @@ def normalize_qualifiers(
 
     valid_chars = string.ascii_letters + string.digits + ".-_"
     for key in qualifiers_map:
-        if not key:
-            raise ValueError("A qualifier key cannot be empty")
-
         if "%" in key:
             raise ValueError(f"A qualifier key cannot be percent encoded: {key!r}")
 
@@ -308,7 +297,7 @@ def normalize_qualifiers(
 
         if any(c not in valid_chars for c in key):
             raise ValueError(
-                f"A qualifier key must be composed only of ASCII letters and numbers"
+                f"A qualifier key must be composed only of ASCII letters and numbers, "
                 f"period, dash and underscore: {key!r}"
             )
 

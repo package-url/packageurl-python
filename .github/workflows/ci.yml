@@ -37,8 +37,8 @@ jobs:
 
       - name: Validate
         run: |
-          isort --check-only src/ tests/
-          black --check --line-length 100 src/ tests/
+          ruff check src/ tests/
+          ruff format --check src/ tests/
           mypy
 
   test:

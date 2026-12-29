@@ -1,0 +1,20 @@
+line-length = 100
+target-version = "py311"
+
+[lint]
+# Rules: https://docs.astral.sh/ruff/rules/
+select = [
+    "I",  # isort
+]
+
+[lint.isort]
+force-single-line = true
+sections = { django = ["django"] }
+section-order = [
+    "future",
+    "standard-library",
+    "django",
+    "third-party",
+    "first-party",
+    "local-folder",
+]

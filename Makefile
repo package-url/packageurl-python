@@ -26,7 +26,6 @@
 PYTHON_EXE?=python3
 ACTIVATE?=. bin/activate;
 VIRTUALENV_PYZ=thirdparty/virtualenv.pyz
-BLACK_ARGS=src/ --exclude="\.cache|lib|bin|var" --line-length 100
 
 virtualenv:
 	@echo "-> Bootstrap the virtualenv with PYTHON_EXE=${PYTHON_EXE}"
@@ -46,13 +45,10 @@ clean:
 	find . -type f -name '*.py[co]' -delete -o -type d -name __pycache__ \
 		-delete -type d -name '*.egg-info' -delete
 
-isort:
-	@echo "-> Apply isort changes to ensure proper imports ordering"
-	@${ACTIVATE} isort --profile black src/ tests/
-
-black:
-	@echo "-> Apply black code formatter"
-	@${ACTIVATE} black ${BLACK_ARGS}
+ruff:
+	@echo "-> Sort the imports and format the code"
+	@${ACTIVATE} ruff check --fix src/ tests/
+	@${ACTIVATE} ruff format src/ tests/
 
 mypy:
 	@echo "-> Type check the Python code."
@@ -60,12 +56,11 @@ mypy:
 
 valid:
 	@${ACTIVATE} pip install -e .[lint]
-	@$(MAKE) isort
-	@$(MAKE) black
+	@$(MAKE) ruff
 	@$(MAKE) mypy
 
 test:
 	@echo "-> Run the test suite"
 	bin/py.test tests
 
-.PHONY: virtualenv conf dev clean isort black mypy valid test
+.PHONY: virtualenv conf dev clean ruff mypy valid test

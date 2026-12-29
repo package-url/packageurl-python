@@ -28,6 +28,12 @@ Validate each type according to the PURL spec type definitions
 
 from typing import Set
 
+from packageurl import PackageURL
+from packageurl import ValidationMessage
+from packageurl import ValidationSeverity
+from packageurl import normalize
+from packageurl import normalize_mlflow_name
+
 
 class BasePurlType:
     """
@@ -73,17 +79,12 @@ class BasePurlType:
         Validate a PackageURL instance or string.
         Yields ValidationMessage and performs strict validation if strict=True
         """
-        from packageurl import ValidationMessage
-        from packageurl import ValidationSeverity
-
         if not purl:
             yield ValidationMessage(
                 severity=ValidationSeverity.ERROR,
                 message="No purl provided",
             )
             return
-
-        from packageurl import PackageURL
 
         if not isinstance(purl, PackageURL):
             try:
@@ -111,9 +112,6 @@ class BasePurlType:
 
     @classmethod
     def _validate_namespace(cls, purl):
-        from packageurl import ValidationMessage
-        from packageurl import ValidationSeverity
-
         if cls.namespace_requirement == "prohibited" and purl.namespace:
             yield ValidationMessage(
                 severity=ValidationSeverity.ERROR,
@@ -144,9 +142,6 @@ class BasePurlType:
 
     @classmethod
     def _validate_name(cls, purl):
-        from packageurl import ValidationMessage
-        from packageurl import ValidationSeverity
-
         if not cls.name_case_sensitive and purl.name and purl.name.lower() != purl.name:
             yield ValidationMessage(
                 severity=ValidationSeverity.WARNING,
@@ -156,9 +151,6 @@ class BasePurlType:
     @classmethod
     def _validate_version(cls, purl):
         if not cls.version_case_sensitive and purl.version and purl.version.lower() != purl.version:
-            from packageurl import ValidationMessage
-            from packageurl import ValidationSeverity
-
             yield ValidationMessage(
                 severity=ValidationSeverity.WARNING,
                 message=f"Version is not lowercased for purl type: {cls.type!r}",
@@ -166,9 +158,6 @@ class BasePurlType:
 
     @classmethod
     def _validate_path_segments(cls, purl):
-        from packageurl import ValidationMessage
-        from packageurl import ValidationSeverity
-
         if purl.namespace and any(segment in (".", "..") for segment in purl.namespace.split("/")):
             yield ValidationMessage(
                 severity=ValidationSeverity.ERROR,
@@ -183,9 +172,6 @@ class BasePurlType:
 
     @classmethod
     def normalize(cls, purl):
-        from packageurl import PackageURL
-        from packageurl import normalize
-
         type_norm, namespace_norm, name_norm, version_norm, qualifiers_norm, subpath_norm = (
             normalize(
                 purl.type,
@@ -227,9 +213,6 @@ class BasePurlType:
         disallowed = purl_qualifiers_keys - allowed_qualifiers_set
 
         if disallowed:
-            from packageurl import ValidationMessage
-            from packageurl import ValidationSeverity
-
             yield ValidationMessage(
                 severity=ValidationSeverity.INFO,
                 message=(
@@ -429,9 +412,6 @@ class CpanTypeDefinition(BasePurlType):
 
     @classmethod
     def validate_using_type_rules(cls, purl, strict=False):
-        from packageurl import ValidationMessage
-        from packageurl import ValidationSeverity
-
         if "::" in purl.name:
             yield ValidationMessage(
                 severity=ValidationSeverity.ERROR,
@@ -569,9 +549,6 @@ class HackageTypeDefinition(BasePurlType):
 
     @classmethod
     def validate_using_type_rules(cls, purl, strict=False):
-        from packageurl import ValidationMessage
-        from packageurl import ValidationSeverity
-
         if "_" in purl.name:
             yield ValidationMessage(
                 severity=ValidationSeverity.WARNING,
@@ -667,10 +644,6 @@ class MlflowTypeDefinition(BasePurlType):
 
     @classmethod
     def validate_using_type_rules(cls, purl, strict=False):
-        from packageurl import ValidationMessage
-        from packageurl import ValidationSeverity
-        from packageurl import normalize_mlflow_name
-
         # The case sensitivity depends on the server.
         if purl.name != normalize_mlflow_name(purl.name, purl.qualifiers):
             yield ValidationMessage(
@@ -764,9 +737,6 @@ class PubTypeDefinition(BasePurlType):
 
     @classmethod
     def validate_using_type_rules(cls, purl, strict=False):
-        from packageurl import ValidationMessage
-        from packageurl import ValidationSeverity
-
         if not all(c.isalnum() or c == "_" for c in purl.name):
             yield ValidationMessage(
                 severity=ValidationSeverity.WARNING,
@@ -798,9 +768,6 @@ class PypiTypeDefinition(BasePurlType):
 
     @classmethod
     def validate_using_type_rules(cls, purl, strict=False):
-        from packageurl import ValidationMessage
-        from packageurl import ValidationSeverity
-
         if "_" in purl.name:
             yield ValidationMessage(
                 severity=ValidationSeverity.WARNING,
