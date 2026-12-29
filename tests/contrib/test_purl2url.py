@@ -124,6 +124,8 @@ def test_purl2url_get_download_url():
         "pkg:github/tg1999/fetchcode": None,
         "pkg:cargo/abc": None,
         "pkg:rubygems/package-name": None,
+        "pkg:golang/github.com/gorilla/context": None,
+        "pkg:golang/google.golang.org/genproto#googleapis/api/annotations": None,
         "pkg:bitbucket/birkenfeld": None,
         "pkg:pypi/sortedcontainers@2.4.0": None,
         "pkg:composer/psr/log@1.1.3": None,
