@@ -133,6 +133,8 @@ def normalize_namespace(
         return None
 
     namespace_str = namespace if isinstance(namespace, str) else namespace.decode("utf-8")
+    if encode is False:
+        namespace_str = unquote(namespace_str)
     namespace_str = namespace_str.strip().strip("/")
     if ptype in (
         "bitbucket",
@@ -153,8 +155,9 @@ def normalize_namespace(
     if ptype and ptype in ("cpan"):
         namespace_str = namespace_str.upper()
     segments = [seg for seg in namespace_str.split("/") if seg.strip()]
-    segments_quoted = map(get_quoter(encode), segments)
-    return "/".join(segments_quoted) or None
+    if encode:
+        segments = [quote(seg) for seg in segments]
+    return "/".join(segments) or None
 
 
 def normalize_mlflow_name(
@@ -332,9 +335,12 @@ def normalize_subpath(subpath: AnyStr | None, encode: bool | None = True) -> str
         return None
 
     subpath_str = subpath if isinstance(subpath, str) else subpath.decode("utf-8")
-    quoter = get_quoter(encode)
-    segments = subpath_str.split("/")
-    segments = [quoter(s) for s in segments if s.strip() and s not in (".", "..")]
+    if encode is False:
+        # Decode first: an encoded "." or ".." segment must be discarded too.
+        subpath_str = unquote(subpath_str)
+    segments = [s for s in subpath_str.split("/") if s.strip() and s not in (".", "..")]
+    if encode:
+        segments = [quote(s) for s in segments]
     subpath_str = "/".join(segments)
     return subpath_str or None
 
@@ -461,10 +467,11 @@ class PackageURL(
         qualifiers_final: dict[str, str]
         subpath_final: Optional[str]
 
+        if isinstance(qualifiers, basestring):
+            # A qualifiers string is percent-encoded, as returned by to_dict(encode=True)
+            qualifiers = normalize_qualifiers(qualifiers, encode=False)
+
         if normalize_purl:
-            if isinstance(qualifiers, basestring):
-                # A qualifiers string is percent-encoded, as returned by to_dict(encode=True)
-                qualifiers = normalize_qualifiers(qualifiers, encode=False)
             (
                 type_final,
                 namespace_final,
@@ -485,10 +492,7 @@ class PackageURL(
             namespace_final = ensure_str(namespace)
             name_final = ensure_str(name) or ""
             version_final = ensure_str(version)
-            if isinstance(qualifiers, dict):
-                qualifiers_final = qualifiers
-            else:
-                qualifiers_final = {}
+            qualifiers_final = qualifiers or {}
             subpath_final = ensure_str(subpath)
 
         return super().__new__(
@@ -565,15 +569,22 @@ class PackageURL(
         Validate this PackageURL object and return a list of validation error messages.
         """
         from packageurl.validate import DEFINITIONS_BY_TYPE
+        from packageurl.validate import BasePurlType
 
         validator_class = DEFINITIONS_BY_TYPE.get(self.type)
         if not validator_class:
-            return [
-                ValidationMessage(
-                    severity=ValidationSeverity.ERROR,
+            # The spec accepts an unregistered type, as long as it is well-formed.
+            if re.fullmatch(r"[A-Za-z][A-Za-z0-9.-]*", self.type):
+                message = ValidationMessage(
+                    severity=ValidationSeverity.WARNING,
                     message=f"Unknown purl type: {self.type!r}",
                 )
-            ]
+            else:
+                message = ValidationMessage(
+                    severity=ValidationSeverity.ERROR,
+                    message=f"Invalid purl type: {self.type!r}",
+                )
+            return [message, *BasePurlType._validate_path_segments(self)]  # type: ignore[no-untyped-call]
         return list(validator_class.validate(purl=self, strict=strict))  # type: ignore[no-untyped-call]
 
     @classmethod
@@ -678,18 +689,16 @@ class PackageURL(
         if not name:
             raise ValueError(f"purl is missing the required name component: {purl!r}")
 
-        if normalize_purl:
-            type_, namespace, name, version, qualifiers, subpath = normalize(
-                type_,
-                namespace,
-                name,
-                version,
-                qualifiers_str,
-                subpath,
-                encode=False,
-            )
-        else:
-            qualifiers = normalize_qualifiers(qualifiers_str, encode=False) or {}
+        # Without a type, the components are decoded but the type rules do not apply.
+        _, namespace, name, version, qualifiers, subpath = normalize(
+            type_ if normalize_purl else None,
+            namespace,
+            name,
+            version,
+            qualifiers_str,
+            subpath,
+            encode=False,
+        )
         return cls(
             type_, namespace, name, version, qualifiers, subpath, normalize_purl=normalize_purl
         )

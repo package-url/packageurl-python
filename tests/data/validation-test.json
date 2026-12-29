@@ -771,7 +771,7 @@
       "expected_output": [
         {
           "severity": "error",
-          "message": "Name cannot be a '.' or '..' path segment: '..'"
+          "message": "Name contains a '.' or '..' path segment: '..'"
         }
       ]
     },
@@ -1568,7 +1568,7 @@
       "input": "pkg:unknown/name@1.0",
       "expected_output": [
         {
-          "severity": "error",
+          "severity": "warning",
           "message": "Unknown purl type: 'unknown'"
         }
       ]
@@ -1593,6 +1593,147 @@
       "test_type": "validation",
       "input": "pkg:yocto/odroid-layer/emmc@1.0.0?layer_version=4e07fab&repository_url=https://github.com/akuster/meta-odroid",
       "expected_output": []
+    },
+    {
+      "description": "OCI image with percent-encoded colon in the digest",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:oci/debian@sha256%3A244fd47e07d10",
+      "expected_output": []
+    },
+    {
+      "description": "PyPI package with percent-encoded local version",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:pypi/django@1.0%2Blocal",
+      "expected_output": []
+    },
+    {
+      "description": "GitHub package with percent-encoded slash in the name",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:github/package-url/purl%2Fspec@1.0",
+      "expected_output": []
+    },
+    {
+      "description": "GitHub package with percent-encoded uppercase name",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:github/package-url/%50url@1.0",
+      "expected_output": [
+        {
+          "severity": "warning",
+          "message": "Name is not lowercased for purl type: 'github'"
+        }
+      ]
+    },
+    {
+      "description": "Name that is a percent-encoded percent-encoded space",
+      "test_group": "advanced",
+      "test_type": "validation",
+      "input": "pkg:generic/%2520@1.0",
+      "expected_output": []
+    },
+    {
+      "description": "Package with an unknown and malformed type",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:my_type/name@1.0",
+      "expected_output": [
+        {
+          "severity": "error",
+          "message": "Invalid purl type: 'my_type'"
+        }
+      ]
+    },
+    {
+      "description": "Package with an unknown type and a parent path segment",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:unknown/../name@1.0",
+      "expected_output": [
+        {
+          "severity": "warning",
+          "message": "Unknown purl type: 'unknown'"
+        },
+        {
+          "severity": "error",
+          "message": "Namespace contains a '.' or '..' path segment: '..'"
+        }
+      ]
+    },
+    {
+      "description": "Case sensitive conan package",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:conan/MyVendor/MyPackage@1.0",
+      "expected_output": []
+    },
+    {
+      "description": "Case sensitive conda package",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:conda/MyPackage@1.0",
+      "expected_output": []
+    },
+    {
+      "description": "Case sensitive docker package",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:docker/MyVendor/MyImage@1.0",
+      "expected_output": []
+    },
+    {
+      "description": "Case sensitive gem package",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:gem/RedCloth@4.3.4",
+      "expected_output": []
+    },
+    {
+      "description": "Case sensitive generic package",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:generic/MyVendor/MyPackage@1.0",
+      "expected_output": []
+    },
+    {
+      "description": "Case sensitive mlflow package",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:mlflow/CreditFraud@3?repository_url=https://westus2.api.azureml.ms/mlflow/v1.0",
+      "expected_output": []
+    },
+    {
+      "description": "Case sensitive qpkg package",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:qpkg/blackberry/com.QNX.sdp@7.0.0",
+      "expected_output": []
+    },
+    {
+      "description": "Name with encoded parent path segments",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:generic/a/..%2F..%2Fb@1.0",
+      "expected_output": [
+        {
+          "severity": "error",
+          "message": "Name contains a '.' or '..' path segment: '../../b'"
+        }
+      ]
+    },
+    {
+      "description": "MLflow package on Databricks with uppercase name",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:mlflow/CreditFraud@3?repository_url=https://adb-1.0.azuredatabricks.net/api",
+      "expected_output": [
+        {
+          "severity": "warning",
+          "message": "Name is not lowercased for purl type: 'mlflow'"
+        }
+      ]
     }
   ]
 }
