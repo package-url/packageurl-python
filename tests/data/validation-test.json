@@ -707,6 +707,49 @@
       ]
     },
     {
+      "description": "Golang package with a '..' segment in the namespace",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:golang/busybox.org/../busybox@1.35.0",
+      "expected_output": [
+        {
+          "severity": "error",
+          "message": "Namespace contains a '.' or '..' path segment: 'busybox.org/..'"
+        }
+      ]
+    },
+    {
+      "description": "Golang package with a '.' segment in the namespace",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:golang/busybox.org/./busybox@1.35.0",
+      "expected_output": [
+        {
+          "severity": "error",
+          "message": "Namespace contains a '.' or '..' path segment: 'busybox.org/.'"
+        }
+      ]
+    },
+    {
+      "description": "Golang package with '..' as name",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:golang/busybox.org/..@1.35.0",
+      "expected_output": [
+        {
+          "severity": "error",
+          "message": "Name cannot be a '.' or '..' path segment: '..'"
+        }
+      ]
+    },
+    {
+      "description": "Valid golang package with dots in the name",
+      "test_group": "base",
+      "test_type": "validation",
+      "input": "pkg:golang/example.com/my..pkg@1.0.0",
+      "expected_output": []
+    },
+    {
       "description": "Golang package with missing namespace",
       "test_group": "base",
       "test_type": "validation",
