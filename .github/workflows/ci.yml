@@ -1,4 +1,4 @@
-name: Python CI
+name: Tests
 
 on:
   workflow_dispatch:
@@ -7,12 +7,18 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+# Cancel the run of a previous push to the same pull request, never on main
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   lint-and-mypy:
-    name: Lint & mypy
+    name: Lint and types
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
     timeout-minutes: 5
     steps:
       - name: Checkout repository
@@ -23,7 +29,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405  # v6.2.0
         with:
-          python-version: 3.9
+          python-version: "3.11"
 
       - name: Install
         run: |
@@ -35,20 +41,24 @@ jobs:
           black --check --line-length 100 src/ tests/
           mypy
 
-  build-and-test:
-    name: Test & build (py${{ matrix.python-version }} on ${{ matrix.os }})
+  test:
+    name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest, macos-latest]
+        os: [ubuntu-24.04]
         python-version:
+          - "3.15"
           - "3.14"
           - "3.13"
           - "3.12"
           - "3.11"
-          - "3.10"
-          - "3.9"
+        # The latest supported Python is enough on Windows: all versions run on Linux
+        include:
+          - os: windows-2025
+            python-version: "3.15"
 
     steps:
       - name: Checkout repository
@@ -63,12 +73,28 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install
-        run: |
-          pip install -e .[test]
-          pip install -e .[build]
+        run: pip install -e .[test]
 
       - name: Test
         run: py.test -vvs --ignore=spec/
 
-      - name: Build
-        run: python setup.py build sdist bdist_wheel
+  build:
+    name: Build Python distributions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+        with:
+          persist-credentials: false  # do not keep the token around
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405  # v6.2.0
+        with:
+          python-version: "3.14"
+
+      - name: Install pypa/build
+        run: python -m pip install build==1.6.1
+
+      - name: Build a binary wheel and a source tarball
+        run: python -m build --sdist --wheel --outdir dist/
