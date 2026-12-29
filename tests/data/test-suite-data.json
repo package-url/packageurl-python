@@ -418,5 +418,93 @@
     "qualifiers": null,
     "subpath": "googleapis/api/annotations",
     "is_invalid": false
+  },
+  {
+    "description": "deb namespace and name are not case sensitive",
+    "purl": "pkg:deb/Debian/Curl@7.50.3-1",
+    "canonical_purl": "pkg:deb/debian/curl@7.50.3-1",
+    "type": "deb",
+    "namespace": "Debian",
+    "name": "Curl",
+    "version": "7.50.3-1",
+    "qualifiers": null,
+    "subpath": null,
+    "is_invalid": false
+  },
+  {
+    "description": "rpm namespace is not case sensitive but the name is",
+    "purl": "pkg:rpm/Fedora/ImageMagick@6.9",
+    "canonical_purl": "pkg:rpm/fedora/ImageMagick@6.9",
+    "type": "rpm",
+    "namespace": "Fedora",
+    "name": "ImageMagick",
+    "version": "6.9",
+    "qualifiers": null,
+    "subpath": null,
+    "is_invalid": false
+  },
+  {
+    "description": "the cpan rules do not apply to a type contained in its name",
+    "purl": "pkg:pan/foo/bar@1.0",
+    "canonical_purl": "pkg:pan/foo/bar@1.0",
+    "type": "pan",
+    "namespace": "foo",
+    "name": "bar",
+    "version": "1.0",
+    "qualifiers": null,
+    "subpath": null,
+    "is_invalid": false
+  },
+  {
+    "description": "the mlflow name case depends on the repository_url only",
+    "purl": "pkg:mlflow/CreditFraud@3?run_id=databricks",
+    "canonical_purl": "pkg:mlflow/CreditFraud@3?run_id=databricks",
+    "type": "mlflow",
+    "namespace": null,
+    "name": "CreditFraud",
+    "version": "3",
+    "qualifiers": {
+      "run_id": "databricks"
+    },
+    "subpath": null,
+    "is_invalid": false
+  },
+  {
+    "description": "extra slashes between type and namespace are not significant",
+    "purl": "pkg:maven///org.apache.commons/io@1.0",
+    "canonical_purl": "pkg:maven/org.apache.commons/io@1.0",
+    "type": "maven",
+    "namespace": "org.apache.commons",
+    "name": "io",
+    "version": "1.0",
+    "qualifiers": null,
+    "subpath": null,
+    "is_invalid": false
+  },
+  {
+    "description": "a URL in the namespace keeps its colon and loses its empty segment",
+    "purl": "pkg:generic/https://example.com/x@1.0",
+    "canonical_purl": "pkg:generic/https:/example.com/x@1.0",
+    "type": "generic",
+    "namespace": "https://example.com",
+    "name": "x",
+    "version": "1.0",
+    "qualifiers": null,
+    "subpath": null,
+    "is_invalid": false
+  },
+  {
+    "description": "the mlflow rules do not apply to a type contained in its name",
+    "purl": "pkg:flow/Foo@1.0?repository_url=databricks",
+    "canonical_purl": "pkg:flow/Foo@1.0?repository_url=databricks",
+    "type": "flow",
+    "namespace": null,
+    "name": "Foo",
+    "version": "1.0",
+    "qualifiers": {
+      "repository_url": "databricks"
+    },
+    "subpath": null,
+    "is_invalid": false
   }
 ]
