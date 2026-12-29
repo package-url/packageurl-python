@@ -25,7 +25,10 @@
 # download.
 
 from django.core.exceptions import ValidationError
+from django.db import DataError
+from django.db import IntegrityError
 from django.db import models
+from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 from packageurl import PackageURL
@@ -178,3 +181,29 @@ class PackageURLMixin(models.Model):
                 raise ValidationError(message)
 
             setattr(self, field_name, value)
+
+
+def normalize_stored_package_urls(queryset):
+    """
+    Rewrite the Package URL fields of the `queryset` objects that were stored with
+    the normalization rules of a previous version of this library.
+
+    The npm names lowercased by a previous version cannot be restored.
+
+    Return the primary keys of the objects left unchanged because their Package URL is
+    invalid, too long for the database, or conflicts with a unique constraint.
+    """
+    package_urls = queryset.exclude(type="").exclude(name="").values("pk", *PACKAGE_URL_FIELDS)
+
+    skipped = []
+    for stored in package_urls.iterator():
+        pk = stored.pop("pk")
+        try:
+            normalized = PackageURL(**stored).to_dict(encode=True, empty="")
+            if normalized != stored:
+                with transaction.atomic(using=queryset.db):
+                    queryset.filter(pk=pk).update(**normalized)
+        except (ValueError, DataError, IntegrityError):
+            skipped.append(pk)
+
+    return skipped

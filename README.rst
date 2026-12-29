@@ -52,6 +52,23 @@ Django models
 `packageurl.contrib.django.models.PackageURLMixin` is a Django abstract model mixin to
 use Package URLs in Django.
 
+Package URLs stored with a previous version of this library may not follow the current
+normalization rules, and may no longer be found by `for_package_url()`.
+Rewrite them from a data migration with `normalize_stored_package_urls()`::
+
+    from packageurl.contrib.django.models import normalize_stored_package_urls
+
+    def normalize_package_urls(apps, schema_editor):
+        Package = apps.get_model("my_app", "Package")
+        packages = Package.objects.using(schema_editor.connection.alias)
+        if skipped := normalize_stored_package_urls(packages):
+            print(f"Package URLs not normalized: {skipped}")
+
+The returned primary keys are the objects left unchanged because their Package URL is
+invalid, too long for the database, or conflicts with a unique constraint.
+The npm names lowercased by a previous version cannot be restored: collect these packages
+again to get the original case.
+
 SQLAlchemy mixin
 ^^^^^^^^^^^^^^^^
 
