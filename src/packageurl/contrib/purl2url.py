@@ -548,7 +548,7 @@ def build_conda_download_url(purl):
     p = PackageURL.from_string(purl)
     q = p.qualifiers or {}
     if not p.version or not q.get("type"):
-        return None
+        return
 
     name = p.name
     version = p.version
@@ -586,7 +586,7 @@ def build_alpm_download_url(purl_str):
     arch = purl.qualifiers.get("arch", "any")
 
     if not version:
-        return None
+        return
 
     first_letter = name[0]
     url = f"https://archive.archlinux.org/packages/{first_letter}/{name}/{name}-{version}-{arch}.pkg.tar.zst"
@@ -620,7 +620,7 @@ def build_deb_download_url(purl_str: str) -> str | None:
     repository_url = qualifiers.get("repository_url")
 
     if not version:
-        return None
+        return
 
     if not arch:
         arch = "source"
@@ -633,7 +633,7 @@ def build_deb_download_url(purl_str: str) -> str | None:
         elif namespace == "ubuntu":
             base_url = "http://archive.ubuntu.com/ubuntu"
         else:
-            return None
+            return
 
     norm_version = normalize_version(version)
 
@@ -663,7 +663,7 @@ def build_apk_download_url(purl):
     alpine_version = purl.qualifiers.get("alpine_version")
 
     if not version or not arch or not repo or not alpine_version:
-        return None
+        return
 
     return (
         f"https://dl-cdn.alpinelinux.org/alpine/{alpine_version}/{repo}/{arch}/{name}-{version}.apk"
