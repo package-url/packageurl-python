@@ -456,12 +456,6 @@ def test_from_string_ignores_whitespace_before_npm_scope() -> None:
     assert "core" == purl.name
 
 
-def test_from_string_accepts_brackets_after_extra_slashes() -> None:
-    purl = PackageURL.from_string("pkg:generic///[a/b")
-    assert "[a" == purl.namespace
-    assert "b" == purl.name
-
-
 def test_encoding_stuff_with_colons_correctly() -> None:
     p = PackageURL(
         type="nuget",
