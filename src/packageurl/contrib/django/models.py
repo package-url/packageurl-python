@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (c) the purl authors
 # SPDX-License-Identifier: MIT
@@ -174,7 +173,7 @@ class PackageURLMixin(models.Model):
             model_field = self._meta.get_field(field_name)
 
             if value and len(value) > model_field.max_length:
-                message = _(f'Value too long for field "{field_name}".')
+                message = _('Value too long for field "%s".') % field_name
                 raise ValidationError(message)
 
             setattr(self, field_name, value)

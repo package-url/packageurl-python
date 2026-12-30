@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (c) the purl authors
 # SPDX-License-Identifier: MIT
@@ -176,17 +175,13 @@ def build_npm_download_purl(uri):
         return
 
     base_filename, ext = os.path.splitext(filename)
-    version = base_filename.removeprefix(name)
-    if version.startswith("-"):
-        version = version[1:]  # Removes the "-" prefix
+    version = base_filename.removeprefix(name).removeprefix("-")
 
     return PackageURL("npm", namespace, name, version)
 
 
 def build_npm_web_purl(uri):
-    path = unquote_plus(urlparse(uri).path)
-    if path.startswith("/package/"):
-        path = path[9:]
+    path = unquote_plus(urlparse(uri).path).removeprefix("/package/")
 
     segments = [seg for seg in path.split("/") if seg]
     len_segments = len(segments)

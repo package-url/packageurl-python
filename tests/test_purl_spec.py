@@ -26,9 +26,6 @@ import json
 import os
 from dataclasses import dataclass
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
 import pytest
 
@@ -41,9 +38,9 @@ class PurlTestCase:
     description: str
     test_type: str
     input: Any
-    expected_output: Optional[Any] = None
+    expected_output: Any | None = None
     expected_failure: bool = False
-    test_group: Optional[str] = None
+    test_group: str | None = None
 
 
 def load_test_case(case_dict: dict) -> PurlTestCase:
@@ -57,7 +54,7 @@ def load_test_case(case_dict: dict) -> PurlTestCase:
     )
 
 
-def load_spec_files(spec_dir: str) -> Dict[str, List[PurlTestCase]]:
+def load_spec_files(spec_dir: str) -> dict[str, list[PurlTestCase]]:
     """
     Load all JSON files from the given directory into a dictionary of test cases.
     Key = filename, Value = list of PurlTestCase objects
@@ -66,12 +63,9 @@ def load_spec_files(spec_dir: str) -> Dict[str, List[PurlTestCase]]:
     for filename in os.listdir(spec_dir):
         if filename.endswith("-test.json"):
             filepath = os.path.join(spec_dir, filename)
-            with open(filepath, "r", encoding="utf-8") as f:
-                try:
-                    data = json.load(f)
-                    spec_data[filename] = [load_test_case(tc) for tc in data["tests"]]
-                except json.JSONDecodeError as e:
-                    print(f"Error parsing {filename}: {e}")
+            with open(filepath, encoding="utf-8") as f:
+                data = json.load(f)
+                spec_data[filename] = [load_test_case(tc) for tc in data["tests"]]
     return spec_data
 
 
@@ -79,7 +73,7 @@ current_dir = os.path.dirname(__file__)
 root_dir = os.path.abspath(os.path.join(current_dir, ".."))
 spec_file_path = os.path.join(root_dir, "spec", "tests", "spec", "specification-test.json")
 
-with open(spec_file_path, "r", encoding="utf-8") as f:
+with open(spec_file_path, encoding="utf-8") as f:
     test_cases = json.load(f)
 
 all_tests = [load_test_case(tc) for tc in test_cases["tests"]]
@@ -133,7 +127,7 @@ for filename, cases in spec_dict.items():
 )
 def test_parse(case: PurlTestCase):
     if case.expected_failure:
-        with pytest.raises(Exception):
+        with pytest.raises(ValueError):
             PackageURL.from_string(case.input)
     else:
         result = PackageURL.from_string(case.input)
@@ -156,7 +150,7 @@ def test_build(case: PurlTestCase):
     }
 
     if case.expected_failure:
-        with pytest.raises(Exception):
+        with pytest.raises(ValueError):
             PackageURL(**kwargs).to_string()
     else:
         purl = PackageURL(**kwargs)
@@ -179,7 +173,8 @@ def test_validate(case: PurlTestCase):
 )
 def test_package_type_case(filename, description, case: PurlTestCase):
     if case.expected_failure:
-        with pytest.raises(Exception):
+        # Some invalid purls are accepted by PackageURL and only fail the comparison.
+        with pytest.raises(Exception):  # noqa: B017
             run_test_case(case)
     else:
         run_test_case(case)
@@ -223,7 +218,7 @@ def run_test_case(case: PurlTestCase):
     elif case.test_type == "validation":
         test_group = case.test_group
         if test_group not in ("base", "advanced"):
-            raise Exception(test_group)
+            raise ValueError(f"Unsupported test group: {test_group!r}")
         strict = test_group == "base"
         messages = PackageURL.validate_string(purl=case.input, strict=strict)
         messages = [message.to_dict() for message in messages]

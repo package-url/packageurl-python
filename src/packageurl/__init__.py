@@ -30,17 +30,13 @@ import string
 from collections import namedtuple
 from collections.abc import Mapping
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import Optional
-from typing import Union
 from typing import overload
 from urllib.parse import quote as _percent_quote
 from urllib.parse import unquote as _percent_unquote
 from urllib.parse import urlsplit as _urlsplit
-
-from packageurl.contrib.route import NoRouteAvailable
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -49,7 +45,7 @@ if TYPE_CHECKING:
     from typing import Literal
     from typing import Self
 
-    AnyStr = Union[str, bytes]
+    AnyStr = str | bytes
 
 # Python 3
 basestring = (bytes, str)
@@ -60,7 +56,7 @@ https://github.com/package-url/purl-spec
 """
 
 
-class ValidationSeverity(str, Enum):
+class ValidationSeverity(StrEnum):
     ERROR = "error"
     WARNING = "warning"
     INFO = "info"
@@ -79,10 +75,7 @@ def quote(s: AnyStr) -> str:
     byte or unicode string.
     """
     s_bytes = s.encode("utf-8") if isinstance(s, str) else s
-    quoted = _percent_quote(s_bytes, safe=":")
-    if not isinstance(quoted, str):
-        quoted = quoted.decode("utf-8")
-    return quoted
+    return _percent_quote(s_bytes, safe=":")
 
 
 def unquote(s: AnyStr) -> str:
@@ -90,10 +83,7 @@ def unquote(s: AnyStr) -> str:
     Return a percent-decoded unicode string, given an `s` byte or unicode
     string.
     """
-    unquoted = _percent_unquote(s)
-    if not isinstance(unquoted, str):
-        unquoted = unquoted.decode("utf-8")
-    return unquoted
+    return _percent_unquote(s)
 
 
 @overload
@@ -164,8 +154,8 @@ def normalize_namespace(
 
 def normalize_mlflow_name(
     name_str: str,
-    qualifiers: Union[str, bytes, dict[str, str], None],
-) -> Optional[str]:
+    qualifiers: str | bytes | dict[str, str] | None,
+) -> str | None:
     """MLflow purl names are case-sensitive for Azure ML, it is case sensitive and must be kept as-is in the package URL
     For Databricks, it is case insensitive and must be lowercased in the package URL"""
     repo_url = normalize_qualifiers(qualifiers, encode=False).get("repository_url")
@@ -178,10 +168,10 @@ def normalize_mlflow_name(
 
 def normalize_name(
     name: AnyStr | None,
-    qualifiers: Union[Union[str, bytes], dict[str, str], None],
+    qualifiers: str | bytes | dict[str, str] | None,
     ptype: str | None,
     encode: bool | None = True,
-) -> Optional[str]:
+) -> str | None:
     if not name:
         return None
 
@@ -226,7 +216,7 @@ def normalize_name(
 
 
 def normalize_version(
-    version: AnyStr | None, ptype: Optional[Union[str, bytes]], encode: bool | None = True
+    version: AnyStr | None, ptype: str | bytes | None, encode: bool | None = True
 ) -> str | None:
     if not version:
         return None
@@ -295,31 +285,30 @@ def normalize_qualifiers(
         if k and k.strip() and v and v.strip()
     }
 
-    valid_chars = string.ascii_letters + string.digits + ".-_"
     for key in qualifiers_map:
-        if not key:
-            raise ValueError("A qualifier key cannot be empty")
-
-        if "%" in key:
-            raise ValueError(f"A qualifier key cannot be percent encoded: {key!r}")
-
-        if " " in key:
-            raise ValueError(f"A qualifier key cannot contain spaces: {key!r}")
-
-        if any(c not in valid_chars for c in key):
-            raise ValueError(
-                f"A qualifier key must be composed only of ASCII letters and numbers"
-                f"period, dash and underscore: {key!r}"
-            )
-
-        if key[0] in string.digits:
-            raise ValueError(f"A qualifier key cannot start with a number: {key!r}")
+        check_type_or_qualifier_key("A qualifier key", key)
 
     qualifiers_map = dict(sorted(qualifiers_map.items()))
 
     if not encode:
         return qualifiers_map
     return _qualifier_map_to_string(qualifiers_map) or None
+
+
+def check_type_or_qualifier_key(label: str, value: str) -> None:
+    """
+    Raise a ValueError if `value`, a purl type or a qualifier key, contains characters
+    not allowed by the spec or starts with a number.
+    """
+    valid_chars = string.ascii_letters + string.digits + ".-_"
+    if any(c not in valid_chars for c in value):
+        raise ValueError(
+            f"{label} must be composed only of ASCII letters and numbers, "
+            f"period, dash and underscore: {value!r}"
+        )
+
+    if value[0] in string.digits:
+        raise ValueError(f"{label} cannot start with a number: {value!r}")
 
 
 def _qualifier_map_to_string(qualifiers: dict[str, str]) -> str:
@@ -458,11 +447,11 @@ class PackageURL(
             )
 
         type_final: str
-        namespace_final: Optional[str]
+        namespace_final: str | None
         name_final: str
-        version_final: Optional[str]
+        version_final: str | None
         qualifiers_final: dict[str, str]
-        subpath_final: Optional[str]
+        subpath_final: str | None
 
         if isinstance(qualifiers, basestring):
             # A qualifiers string is percent-encoded, as returned by to_dict(encode=True)
@@ -561,7 +550,7 @@ class PackageURL(
 
         return "".join(purl)
 
-    def validate(self, strict: bool = False) -> list["ValidationMessage"]:
+    def validate(self, strict: bool = False) -> list[ValidationMessage]:
         """
         Validate this PackageURL object and return a list of validation error messages.
         """
@@ -585,13 +574,12 @@ class PackageURL(
         return list(validator_class.validate(purl=self, strict=strict))  # type: ignore[no-untyped-call]
 
     @classmethod
-    def validate_string(cls, purl: str, strict: bool = False) -> list["ValidationMessage"]:
+    def validate_string(cls, purl: str, strict: bool = False) -> list[ValidationMessage]:
         """
         Validate a PURL string and return a list of validation error messages.
         """
         try:
             purl_obj = cls.from_string(purl, normalize_purl=not strict)
-            assert isinstance(purl_obj, PackageURL)
             return purl_obj.validate(strict=strict)
         except ValueError as e:
             return [
@@ -626,15 +614,7 @@ class PackageURL(
         if not type_ or not sep:
             raise ValueError(f"purl is missing the required type component: {purl!r}.")
 
-        valid_chars = string.ascii_letters + string.digits + ".-_"
-        if not all(c in valid_chars for c in type_):
-            raise ValueError(
-                f"purl type must be composed only of ASCII letters and numbers, period, dash and underscore: {type_!r}."
-            )
-
-        if type_[0] in string.digits:
-            raise ValueError(f"purl type cannot start with a number: {type_!r}.")
-
+        check_type_or_qualifier_key("purl type", type_)
         type_ = type_.lower()
 
         original_remainder = remainder
@@ -675,16 +655,12 @@ class PackageURL(
         ns_name = remainder.strip().strip("/")
         ns_name_parts = ns_name.split("/")
         ns_name_parts = [seg for seg in ns_name_parts if seg and seg.strip()]
-        name = ""
-        if not namespace and len(ns_name_parts) > 1:
-            name = ns_name_parts[-1]
-            ns = ns_name_parts[:-1]
-            namespace = "/".join(ns)
-        elif len(ns_name_parts) == 1:
-            name = ns_name_parts[0]
-
-        if not name:
+        if not ns_name_parts or (namespace and len(ns_name_parts) > 1):
             raise ValueError(f"purl is missing the required name component: {purl!r}")
+
+        *ns, name = ns_name_parts
+        if ns:
+            namespace = "/".join(ns)
 
         # Without a type, the components are decoded but the type rules do not apply.
         _, namespace, name, version, qualifiers, subpath = normalize(

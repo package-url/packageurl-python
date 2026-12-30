@@ -1,0 +1,48 @@
+line-length = 100
+target-version = "py311"
+
+[lint]
+# Rules: https://docs.astral.sh/ruff/rules/
+select = [
+    "E",       # pycodestyle
+    "W",       # pycodestyle warnings
+    "F",       # Pyflakes
+    "UP",      # pyupgrade
+    "B",       # flake8-bugbear
+    "S",       # flake8-bandit
+    "I",       # isort
+    "C9",      # McCabe complexity
+    "FURB",    # refurb
+    "INT",     # flake8-gettext
+    "ISC",     # implicit string concatenation
+    "PGH",     # pygrep-hooks
+    "PIE",     # flake8-pie
+    "PLC2401", # non-ASCII name
+    "PLC2403", # non-ASCII import name
+    "PLE",     # Pylint errors
+    "PLW",     # Pylint warnings
+    "RUF001",  # ambiguous character in string
+    "RUF002",  # ambiguous character in docstring
+    "RUF003",  # ambiguous character in comment
+    "RUF100",  # unused noqa
+    "SIM105",  # contextlib.suppress
+    "T10",     # flake8-debugger
+    "T20",     # print
+    "TRY002",  # raise Exception
+]
+ignore = ["E501"]  # line length, handled by the formatter
+
+[lint.isort]
+force-single-line = true
+sections = { django = ["django"] }
+section-order = [
+    "future",
+    "standard-library",
+    "django",
+    "third-party",
+    "first-party",
+    "local-folder",
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["S101"]  # assert

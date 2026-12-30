@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (c) the purl authors
 # SPDX-License-Identifier: MIT
@@ -53,6 +52,8 @@ def test_purl2url_get_repo_url():
         "pkg:pypi/sortedcontainers": "https://pypi.org/project/sortedcontainers/",
         "pkg:pypi/sortedcontainers@2.4.0": "https://pypi.org/project/sortedcontainers/2.4.0/",
         "pkg:pypi/packageurl_python": "https://pypi.org/project/packageurl-python/",
+        "pkg:cran/caret@6.0-88": "https://cran.r-project.org/src/contrib/caret_6.0-88.tar.gz",
+        "pkg:cran/caret": None,
         "pkg:composer/psr/log": "https://packagist.org/packages/psr/log",
         "pkg:composer/psr/log@1.1.3": "https://packagist.org/packages/psr/log#1.1.3",
         "pkg:npm/is-npm": "https://www.npmjs.com/package/is-npm",

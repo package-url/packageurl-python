@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (c) the purl authors
 # SPDX-License-Identifier: MIT
@@ -114,10 +113,9 @@ def build_cargo_repo_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"https://crates.io/crates/{name}/{version}"
-    elif name:
-        return f"https://crates.io/crates/{name}"
+    return f"https://crates.io/crates/{name}"
 
 
 @repo_router.route("pkg:bitbucket/.*")
@@ -130,7 +128,7 @@ def build_bitbucket_repo_url(purl):
     namespace = purl_data.namespace
     name = purl_data.name
 
-    if name and namespace:
+    if namespace:
         return f"https://bitbucket.org/{namespace}/{name}"
 
 
@@ -146,7 +144,7 @@ def build_github_repo_url(purl):
     version = purl_data.version
     qualifiers = purl_data.qualifiers
 
-    if not (name and namespace):
+    if not namespace:
         return
 
     repo_url = f"https://github.com/{namespace}/{name}"
@@ -168,7 +166,7 @@ def build_gitlab_repo_url(purl):
     namespace = purl_data.namespace
     name = purl_data.name
 
-    if name and namespace:
+    if namespace:
         return f"https://gitlab.com/{namespace}/{name}"
 
 
@@ -182,10 +180,9 @@ def build_rubygems_repo_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"https://rubygems.org/gems/{name}/versions/{version}"
-    elif name:
-        return f"https://rubygems.org/gems/{name}"
+    return f"https://rubygems.org/gems/{name}"
 
 
 @repo_router.route("pkg:cran/.*")
@@ -198,7 +195,8 @@ def build_cran_repo_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    return f"https://cran.r-project.org/src/contrib/{name}_{version}.tar.gz"
+    if version:
+        return f"https://cran.r-project.org/src/contrib/{name}_{version}.tar.gz"
 
 
 @repo_router.route("pkg:npm/.*")
@@ -231,13 +229,12 @@ def build_pypi_repo_url(purl):
     """
     purl_data = PackageURL.from_string(purl)
 
-    name = (purl_data.name or "").replace("_", "-")
+    name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"https://pypi.org/project/{name}/{version}/"
-    elif name:
-        return f"https://pypi.org/project/{name}/"
+    return f"https://pypi.org/project/{name}/"
 
 
 @repo_router.route("pkg:composer/.*")
@@ -251,10 +248,9 @@ def build_composer_repo_url(purl):
     version = purl_data.version
     namespace = purl_data.namespace
 
-    if name and version:
+    if version:
         return f"https://packagist.org/packages/{namespace}/{name}#{version}"
-    elif name:
-        return f"https://packagist.org/packages/{namespace}/{name}"
+    return f"https://packagist.org/packages/{namespace}/{name}"
 
 
 @repo_router.route("pkg:nuget/.*")
@@ -267,10 +263,9 @@ def build_nuget_repo_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"https://www.nuget.org/packages/{name}/{version}"
-    elif name:
-        return f"https://www.nuget.org/packages/{name}"
+    return f"https://www.nuget.org/packages/{name}"
 
 
 @repo_router.route("pkg:hackage/.*")
@@ -283,10 +278,9 @@ def build_hackage_repo_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"https://hackage.haskell.org/package/{name}-{version}"
-    elif name:
-        return f"https://hackage.haskell.org/package/{name}"
+    return f"https://hackage.haskell.org/package/{name}"
 
 
 @repo_router.route("pkg:golang/.*")
@@ -300,10 +294,9 @@ def build_golang_repo_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"https://pkg.go.dev/{namespace}/{name}@{version}"
-    elif name:
-        return f"https://pkg.go.dev/{namespace}/{name}"
+    return f"https://pkg.go.dev/{namespace}/{name}"
 
 
 @repo_router.route("pkg:cocoapods/.*")
@@ -312,8 +305,7 @@ def build_cocoapods_repo_url(purl):
     Return a CocoaPods repo URL from the `purl` string.
     """
     purl_data = PackageURL.from_string(purl)
-    name = purl_data.name
-    return name and f"https://cocoapods.org/pods/{name}"
+    return f"https://cocoapods.org/pods/{purl_data.name}"
 
 
 @repo_router.route("pkg:maven/.*")
@@ -329,7 +321,7 @@ def build_maven_repo_url(purl):
 
     base_url = qualifiers.get("repository_url", DEFAULT_MAVEN_REPOSITORY)
 
-    if namespace and name and version:
+    if namespace and version:
         namespace = namespace.replace(".", "/")
         return f"{base_url}/{namespace}/{name}/{version}"
 
@@ -347,7 +339,7 @@ def build_cargo_download_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"https://static.crates.io/crates/{name}/{name}-{version}.crate"
 
 
@@ -362,7 +354,7 @@ def build_rubygems_download_url(purl):
     version = purl_data.version
     platform = purl_data.qualifiers.get("platform")
 
-    if name and version:
+    if version:
         if platform and platform != "ruby":
             version = f"{version}-{platform}"
         return f"https://rubygems.org/downloads/{name}-{version}.gem"
@@ -384,7 +376,7 @@ def build_npm_download_url(purl):
     if namespace:
         base_url += f"/{namespace}"
 
-    if name and version:
+    if version:
         return f"{base_url}/{name}/-/{name}-{version}.tgz"
 
 
@@ -404,7 +396,7 @@ def build_maven_download_url(purl):
     maven_type = qualifiers.get("type", "jar")  # default to "jar"
     classifier = qualifiers.get("classifier")
 
-    if namespace and name and version:
+    if namespace and version:
         namespace = namespace.replace(".", "/")
         classifier = f"-{classifier}" if classifier else ""
         return f"{base_url}/{namespace}/{name}/{version}/{name}-{version}{classifier}.{maven_type}"
@@ -420,7 +412,7 @@ def build_hackage_download_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"https://hackage.haskell.org/package/{name}-{version}/{name}-{version}.tar.gz"
 
 
@@ -434,7 +426,7 @@ def build_nuget_download_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"https://www.nuget.org/api/v2/package/{name}/{version}"
 
 
@@ -456,7 +448,7 @@ def build_hex_download_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"https://repo.hex.pm/tarballs/{name}-{version}.tar"
 
 
@@ -471,7 +463,7 @@ def build_golang_download_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if not name or not version:
+    if not version:
         return
 
     # TODO: https://github.com/package-url/packageurl-python/issues/197
@@ -497,7 +489,7 @@ def build_pub_download_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"https://pub.dev/api/archives/{name}-{version}.tar.gz"
 
 
@@ -512,7 +504,7 @@ def build_swift_download_url(purl):
     version = purl_data.version
     namespace = purl_data.namespace
 
-    if not (namespace and name and version):
+    if not (namespace and version):
         return
 
     return f"https://{namespace}/{name}/archive/{version}.zip"
@@ -532,7 +524,7 @@ def build_luarocks_download_url(purl):
     name = purl_data.name
     version = purl_data.version
 
-    if name and version:
+    if version:
         return f"{repository_url}/{name}-{version}.src.rock"
 
 
@@ -548,7 +540,7 @@ def build_conda_download_url(purl):
       - type:   'conda' or 'tar.bz2' (preference; fallback to whichever exists)
     """
     p = PackageURL.from_string(purl)
-    if not p.name or not p.version:
+    if not p.version:
         return None
 
     q = p.qualifiers or {}
@@ -587,7 +579,7 @@ def build_alpm_download_url(purl_str):
     version = purl.version
     arch = purl.qualifiers.get("arch", "any")
 
-    if not name or not version:
+    if not version:
         return None
 
     first_letter = name[0]
@@ -621,7 +613,7 @@ def build_deb_download_url(purl_str: str) -> str:
     arch = qualifiers.get("arch")
     repository_url = qualifiers.get("repository_url")
 
-    if not name or not version:
+    if not version:
         raise ValueError("Both name and version must be present in deb purl")
 
     if not arch:
@@ -664,7 +656,7 @@ def build_apk_download_url(purl):
     repo = purl.qualifiers.get("repo")
     alpine_version = purl.qualifiers.get("alpine_version")
 
-    if not name or not version or not arch or not repo or not alpine_version:
+    if not version or not arch or not repo or not alpine_version:
         raise ValueError(
             "All qualifiers (arch, repo, alpine_version) and name/version must be present in apk purl"
         )
@@ -692,7 +684,7 @@ def get_repo_download_url(purl):
     if download_url:
         return download_url
 
-    if not (namespace and name and version):
+    if not (namespace and version):
         return
 
     version_prefix = qualifiers.get("version_prefix", "")

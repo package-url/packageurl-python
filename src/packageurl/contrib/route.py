@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (c) the purl authors
 # SPDX-License-Identifier: MIT
@@ -52,7 +51,7 @@ limited to HTTP.
 """
 
 
-class Rule(object):
+class Rule:
     """
     A rule is a mapping between a pattern (typically a URI) and a callable
     (typically a function).
@@ -68,11 +67,11 @@ class Rule(object):
         self.pattern_match = re.compile("^" + self.pattern + "$").match
 
         # ensure the endpoint is callable
-        assert callable(endpoint)
+        if not callable(endpoint):
+            raise TypeError(f"The endpoint is not callable: {endpoint!r}")
         # classes are not always callable, make an extra check
-        if inspect.isclass(endpoint):
-            obj = endpoint()
-            assert callable(obj)
+        if inspect.isclass(endpoint) and not callable(endpoint()):
+            raise TypeError(f"The endpoint instances are not callable: {endpoint!r}")
 
         self.endpoint = endpoint
 
@@ -104,7 +103,7 @@ class MultipleRoutesDefined(TypeError):
     """
 
 
-class Router(object):
+class Router:
     """
     A router is:
     - a container for a route map, consisting of several rules, stored in an
@@ -156,7 +155,8 @@ class Router(object):
         """
 
         def decorator(endpoint):
-            assert patterns
+            if not patterns:
+                raise TypeError("At least one pattern is required")
             for pat in patterns:
                 self.append(pat, endpoint)
 
@@ -203,7 +203,7 @@ class Router(object):
             # this can happen when multiple patterns match the same string
             # we raise an exception with enough debugging information
             pats = repr([r.pattern for r in candidates])
-            msg = "%(string)r matches multiple patterns %(pats)r" % locals()
+            msg = f"{string!r} matches multiple patterns {pats!r}"
             raise MultipleRoutesDefined(msg)
 
         return candidates[0].endpoint

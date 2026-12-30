@@ -11,11 +11,11 @@ and its license (see the mit.LICENSE file).  The same approach is used
 by the Linux Kernel developers and several other projects.
 
 To ensure formatting validation on commit, you can setup a pre-commit hook that will
-automatically run "black" before the code is commited.
+automatically run "ruff" before the code is commited.
 Copy the "pre-commit.sample" file from the .git/hooks directory to a new file named
 "pre-commit" and add the following line to this file::
 
-    black --line-length 100 .
+    ruff check src/ tests/ && ruff format --check src/ tests/
 
 Now rename the file to pre-commit by removing the .sample extension.
 
