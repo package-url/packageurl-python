@@ -27,8 +27,11 @@ import json
 import os
 import re
 from unittest import TestCase
+from urllib.parse import urlsplit
 
+from packageurl.contrib.route import NoRouteAvailable
 from packageurl.contrib.url2purl import get_purl as purl_getter
+from packageurl.contrib.url2purl import purl_router
 
 
 def get_purl(url):
@@ -45,6 +48,25 @@ class TestURL2PURL(TestCase):
 
     def test_get_purl_unroutable_uri(self):
         self.assertEqual(None, get_purl("dsf.example"))
+
+    def test_routes_reject_lookalike_hosts(self):
+        test_file = os.path.join(os.path.dirname(__file__), "data", "url2purl.json")
+        with open(test_file, encoding="utf-8") as tests:
+            test_urls = [url for url in json.load(tests) if url.startswith("http")]
+
+        for url in test_urls:
+            host = urlsplit(url).netloc
+            subdomain, _, domain = host.rpartition(".")
+            lookalikes = [
+                f"{host}.evil.com",
+                f"evil.com/{host}",
+                f"{subdomain}-{domain}",
+                f"{'-'.join(subdomain.rsplit('.', 1))}.{domain}",
+            ]
+            for lookalike in lookalikes:
+                if lookalike != host:
+                    with self.assertRaises(NoRouteAvailable, msg=lookalike):
+                        purl_router.resolve(url.replace(host, lookalike, 1))
 
 
 def python_safe(s):
