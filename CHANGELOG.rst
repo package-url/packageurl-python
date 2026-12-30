@@ -22,6 +22,8 @@ Changelog
   whitespace-only subpath segments
   https://github.com/package-url/packageurl-python/issues/258
 
+- Leave the folders out of the package name for CRAN archive URLs in ``url2purl``
+
 0.17.6 (2025-11-24)
 -------------------
 
