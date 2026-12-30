@@ -653,6 +653,7 @@ def build_bitbucket_purl(url):
     https://bitbucket.org/TG1999/first_repo/src or
     https://bitbucket.org/TG1999/first_repo/src/master/new_folder
     https://bitbucket.org/TG1999/first_repo/commits/16a60c4a74ef477cd8c16ca82442eaab2fbe8c86
+    https://bitbucket.org/TG1999/first_repo/get/v1.0.0.tar.gz
     """
     commit_matche = re.search(bitbucket_commit_pattern, url)
     if commit_matche:
@@ -664,6 +665,15 @@ def build_bitbucket_purl(url):
             qualifiers={},
             subpath="",
         )
+
+    # https://bitbucket.org/<namespace>/<name>/get/<version>.tar.gz
+    archive_pattern = (
+        r"https?://bitbucket.org/(?P<namespace>[^/]+)/(?P<name>[^/]+)/get/"
+        r"(?P<version>.+)\.(zip|tar\.gz|tar\.bz2)$"
+    )
+    url_without_query = remove_query_and_fragment(url)
+    if re.search(archive_pattern, url_without_query):
+        return purl_from_pattern(type_="bitbucket", pattern=archive_pattern, url=url_without_query)
 
     segments = get_path_segments(url)
 
