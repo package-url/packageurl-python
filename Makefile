@@ -24,12 +24,11 @@
 
 # Python version can be specified with `$ PYTHON_EXE=python3.x make conf`
 PYTHON_EXE?=python3
-ACTIVATE?=. bin/activate;
-VIRTUALENV_PYZ=thirdparty/virtualenv.pyz
+ACTIVATE?=. venv/bin/activate;
 
 virtualenv:
 	@echo "-> Bootstrap the virtualenv with PYTHON_EXE=${PYTHON_EXE}"
-	@${PYTHON_EXE} ${VIRTUALENV_PYZ} --never-download --no-periodic-update .
+	@${PYTHON_EXE} -m venv venv
 
 conf: virtualenv
 	@echo "-> Install dependencies"
@@ -41,7 +40,7 @@ dev: virtualenv
 
 clean:
 	@echo "-> Clean the Python env"
-	rm -rf bin/ lib*/ include/ build/ dist/ .*cache/ pip-selfcheck.json pyvenv.cfg
+	rm -rf venv/ bin/ lib*/ include/ build/ dist/ .*cache/ pip-selfcheck.json pyvenv.cfg
 	find . -type f -name '*.py[co]' -delete -o -type d -name __pycache__ \
 		-delete -type d -name '*.egg-info' -delete
 
@@ -61,6 +60,6 @@ valid:
 
 test:
 	@echo "-> Run the test suite"
-	bin/py.test tests
+	venv/bin/py.test tests
 
 .PHONY: virtualenv conf dev clean ruff mypy valid test
