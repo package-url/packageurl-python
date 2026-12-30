@@ -68,6 +68,7 @@ jobs:
 
   create-gh-release:
     name: Create GitHub release
+    if: startsWith(github.ref, 'refs/tags/')  # only create a release on tag pushes
     needs:
       - build-python-dist
     runs-on: ubuntu-24.04
@@ -87,6 +88,12 @@ jobs:
           path: dist/
 
       - name: Create GitHub release
-        run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes
+        # Any tag that is not a final version, such as v1.0.0rc1, is a pre-release
+        run: |
+          prerelease=true
+          if [[ "$GITHUB_REF_NAME" =~ ^v[0-9.]+(\.post[0-9]+)?$ ]]; then
+            prerelease=false
+          fi
+          gh release create "$GITHUB_REF_NAME" dist/* --generate-notes --prerelease="$prerelease"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
