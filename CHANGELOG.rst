@@ -4,6 +4,11 @@ Changelog
 0.18.0 (unlreleased)
 --------------------
 
+- Reject a trailing empty name segment before the version (for example
+  ``pkg:swift/github.com/Alamofire/@5.4.3``), instead of promoting the last
+  namespace segment to the name
+  https://github.com/package-url/packageurl-python/issues/131
+
 - Add support for Python 3.14
 
 - Drop support for Python 3.8

@@ -408,6 +408,20 @@ def test_type_or_name_that_normalizes_to_empty_is_rejected(type_, name, missing)
         PackageURL(type=type_, name=name)
 
 
+@pytest.mark.parametrize(
+    "purl",
+    [
+        # trailing empty name segment before the version (package-url/packageurl-python#131)
+        "pkg:swift/github.com/Alamofire/@5.4.3",
+        "pkg:maven/org.apache/@1.0",
+        "pkg:generic/namespace/@2.0",
+    ],
+)
+def test_from_string_rejects_empty_name_segment_before_version(purl):
+    with pytest.raises(ValueError, match="missing the required name component"):
+        PackageURL.from_string(purl)
+
+
 def test_purl_is_hashable():
     s = {PackageURL(name="hashable", type="pypi")}
     assert len(s) == 1

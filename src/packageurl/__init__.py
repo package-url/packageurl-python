@@ -635,7 +635,13 @@ class PackageURL(
             remainder = version
             version = None
 
-        ns_name = remainder.strip().strip("/")
+        ns_name = remainder.strip()
+        # A trailing slash leaves an empty name segment, e.g.
+        # pkg:swift/github.com/Alamofire/@5.4.3 — reject instead of promoting
+        # the last namespace segment to the name (package-url/packageurl-python#131).
+        if ns_name.endswith("/"):
+            raise ValueError(f"purl is missing the required name component: {purl!r}")
+        ns_name = ns_name.strip("/")
         ns_name_parts = ns_name.split("/")
         ns_name_parts = [seg for seg in ns_name_parts if seg and seg.strip()]
         if not ns_name_parts or (namespace and len(ns_name_parts) > 1):
