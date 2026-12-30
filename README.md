@@ -45,6 +45,9 @@ PackageURL(type='maven', namespace='org.apache.commons', name='io', version='1.3
 >>> purl.name
 'io'
 
+>>> str(purl)
+'pkg:maven/org.apache.commons/io@1.3.4'
+
 >>> purl.to_dict()
 {'type': 'maven', 'namespace': 'org.apache.commons', 'name': 'io', 'version': '1.3.4', 'qualifiers': None, 'subpath': None}
 ```
@@ -74,7 +77,7 @@ The components are normalized following the rules of the purl type. Here, the na
 error: Namespace is required for purl type: 'swift'
 ```
 
-With `strict=True`, the purl is validated as provided, without normalizing it first:
+With `strict=True`, the purl is validated as provided, without normalizing it first, and its qualifiers are checked:
 
 ```pycon
 >>> for message in PackageURL.validate_string("pkg:pypi/Django@5.2", strict=True):
@@ -171,7 +174,7 @@ package.set_package_url("pkg:pypi/django@5.2")
 
 ## Support
 
-Report a bug or request a feature in the [issue tracker](https://github.com/package-url/packageurl-python/issues). For questions, join the [purl community channels](https://github.com/package-url/purl-spec#readme).
+Report a bug or request a feature in the [issue tracker](https://github.com/package-url/packageurl-python/issues). For questions, join the discussion on [Gitter](https://gitter.im/package-url/Lobby) or the other [purl community channels](https://github.com/package-url/purl-spec#readme).
 
 ## Contributing
 

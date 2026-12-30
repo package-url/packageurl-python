@@ -7,13 +7,15 @@
   - `setup.cfg`
   - `CHANGELOG.rst` (set date)
 - Update `AUTHORS.rst` and `README.md` if needed
+- Run all tests
+- Install restview and validate that all `.rst` docs are correct
 - Commit and push this branch: "chore: bump version to vx.x.x for release"
 - Create a PR and merge once approved
 - Tag and push that tag. This will trigger the `publish-pypi-release.yml` GitHub workflow that takes care of building the dist release files and upload those to pypi:
 
   ```sh
   VERSION=vx.x.x  # <- Set the new version here
-  git tag --annotate $VERSION --message ""
+  git tag --annotate $VERSION --message "Tag $VERSION"
   git push origin $VERSION
   ```
 
@@ -39,6 +41,7 @@ The workflow uploads to PyPI without any stored API token. The [publisher](https
 ## Manual build
 
 ```sh
+git submodule update --init  # The sdist includes the spec tests
 python -m pip install build
 python -m build --sdist --wheel --outdir dist/ .
 ```
