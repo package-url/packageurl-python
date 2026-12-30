@@ -21,22 +21,7 @@
 
 - Review the [GitHub release](https://github.com/package-url/packageurl-python/releases) created by the workflow
 
-## Release candidates
-
-Follow the same steps with a version such as `x.x.xrc1` and a `vx.x.xrc1` tag. The GitHub release is marked as a pre-release, and `pip` only installs the release candidate when asked for it:
-
-```sh
-pip install --pre packageurl-python
-```
-
-## PyPI Trusted Publishing
-
-The workflow uploads to PyPI without any stored API token. The [publisher](https://pypi.org/manage/project/packageurl-python/settings/publishing/) must match these values:
-
-- Owner: `package-url`
-- Repository name: `packageurl-python`
-- Workflow name: `publish-pypi-release.yml`
-- Environment name: `pypi`
+For a release candidate, use a `vx.x.xrc1` tag: the GitHub release is marked as a pre-release.
 
 ## Manual build
 
