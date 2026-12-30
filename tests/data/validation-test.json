@@ -728,16 +728,11 @@
       "expected_output": []
     },
     {
-      "description": "Golang package with uppercase namespace",
+      "description": "Valid golang package with uppercase namespace and name",
       "test_group": "base",
       "test_type": "validation",
-      "input": "pkg:golang/GitHub.com/Gorilla/context@234fd47e07d1004f0aed9c",
-      "expected_output": [
-        {
-          "severity": "warning",
-          "message": "Namespace is not lowercased for purl type: 'golang'"
-        }
-      ]
+      "input": "pkg:golang/github.com/Masterminds/Semver@234fd47e07d1004f0aed9c",
+      "expected_output": []
     },
     {
       "description": "Golang package with a '..' segment in the namespace",

@@ -526,8 +526,8 @@ class GolangTypeDefinition(BasePurlType):
     default_repository_url = ""
     namespace_requirement = "required"
     allowed_qualifiers = {"repository_url"}
-    namespace_case_sensitive = False
-    name_case_sensitive = False
+    namespace_case_sensitive = True
+    name_case_sensitive = True
     version_case_sensitive = True
     purl_pattern = "pkg:golang/.*"
 

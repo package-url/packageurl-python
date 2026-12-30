@@ -25,7 +25,6 @@
 
 import json
 import os
-import re
 from unittest import TestCase
 from urllib.parse import urlsplit
 
@@ -69,16 +68,6 @@ class TestURL2PURL(TestCase):
                         purl_router.resolve(url.replace(host, lookalike, 1))
 
 
-def python_safe(s):
-    """
-    Return a name safe to use as a python function name.
-    """
-    safe_chars = re.compile(r"[\W_]", re.MULTILINE)
-    s = s.strip().lower()
-    s = [x for x in safe_chars.split(s) if x]
-    return "_".join(s)
-
-
 def get_url2purl_test_method(test_url, expected_purl):
     def test_method(self):
         self.assertEqual(expected_purl, get_purl(test_url), msg=test_url)
@@ -104,8 +93,8 @@ def build_tests(clazz, test_file="url2purl.json", regen=False):
             json.dump(tests_data, regened, indent=2)
 
     for test_url, expected_purl in sorted(tests_data.items()):
+        # The raw URL keeps the name unique: "/a" and "/A/" are distinct cases
         test_name = f"test_url2purl_{test_url}"
-        test_name = python_safe(test_name)
         test_method = get_url2purl_test_method(test_url, expected_purl)
         test_method.funcname = test_name
         # attach that method to our test class

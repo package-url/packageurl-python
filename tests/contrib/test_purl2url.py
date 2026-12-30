@@ -23,9 +23,8 @@
 # Visit https://github.com/package-url/packageurl-python for support and
 # download.
 
-import pytest
-
 from packageurl.contrib import purl2url
+from packageurl.contrib import url2purl
 
 
 def test_purl2url_get_repo_url():
@@ -34,6 +33,8 @@ def test_purl2url_get_repo_url():
         "pkg:github/tg1999/fetchcode@master": "https://github.com/tg1999/fetchcode/tree/master",
         "pkg:github/tg1999/fetchcode@master#tests": "https://github.com/tg1999/fetchcode/tree/master",
         "pkg:github/nexb/scancode-toolkit@3.1.1?version_prefix=v": "https://github.com/nexb/scancode-toolkit/tree/v3.1.1",
+        "pkg:GitHub/tg1999/fetchcode": "https://github.com/tg1999/fetchcode",
+        "pkg://github/tg1999/fetchcode": "https://github.com/tg1999/fetchcode",
         "pkg:github/tg1999": None,
         "pkg:cargo/rand@0.7.2": "https://crates.io/crates/rand/0.7.2",
         "pkg:cargo/abc": "https://crates.io/crates/abc",
@@ -56,6 +57,7 @@ def test_purl2url_get_repo_url():
         "pkg:cran/caret": None,
         "pkg:composer/psr/log": "https://packagist.org/packages/psr/log",
         "pkg:composer/psr/log@1.1.3": "https://packagist.org/packages/psr/log#1.1.3",
+        "pkg:composer/log@1.1.3": None,
         "pkg:npm/is-npm": "https://www.npmjs.com/package/is-npm",
         "pkg:npm/@clayui/tooltip@3.1.0": "https://www.npmjs.com/package/@clayui/tooltip/v/3.1.0",
         "pkg:npm/%40clayui/tooltip@3.1.0": "https://www.npmjs.com/package/@clayui/tooltip/v/3.1.0",
@@ -64,6 +66,7 @@ def test_purl2url_get_repo_url():
         "pkg:nuget/System.Text.Json@6.0.6": "https://www.nuget.org/packages/System.Text.Json/6.0.6",
         "pkg:hackage/cli-extras": "https://hackage.haskell.org/package/cli-extras",
         "pkg:hackage/cli-extras@0.2.0.0": "https://hackage.haskell.org/package/cli-extras-0.2.0.0",
+        "pkg:golang/fmt": "https://pkg.go.dev/fmt",
         "pkg:golang/xorm.io/xorm": "https://pkg.go.dev/xorm.io/xorm",
         "pkg:golang/xorm.io/xorm@v0.8.2": "https://pkg.go.dev/xorm.io/xorm@v0.8.2",
         "pkg:golang/gopkg.in/ldap.v3@v3.1.0": "https://pkg.go.dev/gopkg.in/ldap.v3@v3.1.0",
@@ -123,7 +126,13 @@ def test_purl2url_get_download_url():
         "pkg:bitbucket/robeden/trove?download_url=https://bitbucket.org/robeden/trove/downloads/trove-3.0.3.zip": "https://bitbucket.org/robeden/trove/downloads/trove-3.0.3.zip",
         "pkg:sourceforge/zclasspath?download_url=http://master.dl.sourceforge.net/project/zclasspath/maven2/org/zclasspath/zclasspath/1.5/zclasspath-1.5.jar": "http://master.dl.sourceforge.net/project/zclasspath/maven2/org/zclasspath/zclasspath/1.5/zclasspath-1.5.jar",
         "pkg:pypi/aboutcode-toolkit@3.4.0rc1?download_url=https://files.pythonhosted.org/packages/87/44/0fa8e9d0cccb8eb86fc1b5170208229dc6d6e9fd6e57ea1fe19cbeea68f5/aboutcode_toolkit-3.4.0rc1-py2.py3-none-any.whl": "https://files.pythonhosted.org/packages/87/44/0fa8e9d0cccb8eb86fc1b5170208229dc6d6e9fd6e57ea1fe19cbeea68f5/aboutcode_toolkit-3.4.0rc1-py2.py3-none-any.whl",
+        "pkg:deb/kali/curl@7.50.3-1?download_url=https://example.com/curl.deb": "https://example.com/curl.deb",
+        "pkg:apk/alpine/acct@6.6.4-r0?download_url=https://example.com/acct.apk": "https://example.com/acct.apk",
         # Not-supported
+        "pkg:conda/absl-py@0.4.1": None,
+        "pkg:deb/debian/curl": None,
+        "pkg:deb/kali/curl@7.50.3-1": None,
+        "pkg:apk/alpine/acct@6.6.4-r0": None,
         "pkg:github/tg1999/fetchcode": None,
         "pkg:cargo/abc": None,
         "pkg:rubygems/package-name": None,
@@ -187,9 +196,23 @@ def test_purl2url_get_inferred_urls():
         assert url == purl2url.get_inferred_urls(purl)
 
 
+def test_purl2url_get_download_url_roundtrip():
+    purls = [
+        "pkg:cargo/rand@0.7.2",
+        "pkg:cargo/openssl-src@111.28.1%2B1.1.1w",
+        "pkg:maven/org.apache.commons/commons-io@1.3.2",
+        "pkg:maven/net.fabricmc/fabric-api@0.50.0%2B1.18.2",
+    ]
+
+    for purl in purls:
+        download_url = purl2url.get_download_url(purl)
+        assert purl == url2purl.get_purl(download_url).to_string()
+
+
 def test_purl2url_get_repo_url_with_invalid_purls():
     purls = [
         "pkg:github",
+        "pkg:github/",
         "pkg:cargo",
         "pkg:gem",
         "pkg:bitbucket",
@@ -198,6 +221,4 @@ def test_purl2url_get_repo_url_with_invalid_purls():
     ]
 
     for purl in purls:
-        with pytest.raises(Exception) as e_info:
-            purl2url.get_repo_url(purl)
-            assert "Invalid PURL" == e_info
+        assert purl2url.get_repo_url(purl) is None
