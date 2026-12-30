@@ -12,33 +12,25 @@ select = [
     "S",       # flake8-bandit
     "I",       # isort
     "C9",      # McCabe complexity
-    "DJ",      # flake8-django
     "FURB",    # refurb
     "INT",     # flake8-gettext
     "ISC",     # implicit string concatenation
-    "LOG",     # flake8-logging
     "PGH",     # pygrep-hooks
     "PIE",     # flake8-pie
     "PLC2401", # non-ASCII name
     "PLC2403", # non-ASCII import name
     "PLE",     # Pylint errors
     "PLW",     # Pylint warnings
-    "RET501",  # unnecessary return None
-    "RSE",     # flake8-raise
     "RUF001",  # ambiguous character in string
     "RUF002",  # ambiguous character in docstring
     "RUF003",  # ambiguous character in comment
     "RUF100",  # unused noqa
     "SIM105",  # contextlib.suppress
-    "SIM115",  # open() without context manager
     "T10",     # flake8-debugger
     "T20",     # print
     "TRY002",  # raise Exception
 ]
-ignore = [
-    "E501",  # line length, handled by the formatter
-    "UP042", # StrEnum, changes the str() of ValidationSeverity
-]
+ignore = ["E501"]  # line length, handled by the formatter
 
 [lint.isort]
 force-single-line = true
@@ -52,10 +44,5 @@ section-order = [
     "local-folder",
 ]
 
-[lint.mccabe]
-max-complexity = 16
-
 [lint.per-file-ignores]
-# Allow assert
-"src/packageurl/contrib/route.py" = ["S101"]
-"tests/*" = ["S101"]
+"tests/*" = ["S101"]  # assert

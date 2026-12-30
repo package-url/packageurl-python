@@ -30,7 +30,7 @@ import string
 from collections import namedtuple
 from collections.abc import Mapping
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import overload
@@ -56,7 +56,7 @@ https://github.com/package-url/purl-spec
 """
 
 
-class ValidationSeverity(str, Enum):
+class ValidationSeverity(StrEnum):
     ERROR = "error"
     WARNING = "warning"
     INFO = "info"
@@ -285,28 +285,30 @@ def normalize_qualifiers(
         if k and k.strip() and v and v.strip()
     }
 
-    valid_chars = string.ascii_letters + string.digits + ".-_"
     for key in qualifiers_map:
-        if "%" in key:
-            raise ValueError(f"A qualifier key cannot be percent encoded: {key!r}")
-
-        if " " in key:
-            raise ValueError(f"A qualifier key cannot contain spaces: {key!r}")
-
-        if any(c not in valid_chars for c in key):
-            raise ValueError(
-                f"A qualifier key must be composed only of ASCII letters and numbers, "
-                f"period, dash and underscore: {key!r}"
-            )
-
-        if key[0] in string.digits:
-            raise ValueError(f"A qualifier key cannot start with a number: {key!r}")
+        check_type_or_qualifier_key("A qualifier key", key)
 
     qualifiers_map = dict(sorted(qualifiers_map.items()))
 
     if not encode:
         return qualifiers_map
     return _qualifier_map_to_string(qualifiers_map) or None
+
+
+def check_type_or_qualifier_key(label: str, value: str) -> None:
+    """
+    Raise a ValueError if `value`, a purl type or a qualifier key, contains characters
+    not allowed by the spec or starts with a number.
+    """
+    valid_chars = string.ascii_letters + string.digits + ".-_"
+    if any(c not in valid_chars for c in value):
+        raise ValueError(
+            f"{label} must be composed only of ASCII letters and numbers, "
+            f"period, dash and underscore: {value!r}"
+        )
+
+    if value[0] in string.digits:
+        raise ValueError(f"{label} cannot start with a number: {value!r}")
 
 
 def _qualifier_map_to_string(qualifiers: dict[str, str]) -> str:
@@ -612,15 +614,7 @@ class PackageURL(
         if not type_ or not sep:
             raise ValueError(f"purl is missing the required type component: {purl!r}.")
 
-        valid_chars = string.ascii_letters + string.digits + ".-_"
-        if not all(c in valid_chars for c in type_):
-            raise ValueError(
-                f"purl type must be composed only of ASCII letters and numbers, period, dash and underscore: {type_!r}."
-            )
-
-        if type_[0] in string.digits:
-            raise ValueError(f"purl type cannot start with a number: {type_!r}.")
-
+        check_type_or_qualifier_key("purl type", type_)
         type_ = type_.lower()
 
         original_remainder = remainder
@@ -661,16 +655,12 @@ class PackageURL(
         ns_name = remainder.strip().strip("/")
         ns_name_parts = ns_name.split("/")
         ns_name_parts = [seg for seg in ns_name_parts if seg and seg.strip()]
-        name = ""
-        if not namespace and len(ns_name_parts) > 1:
-            name = ns_name_parts[-1]
-            ns = ns_name_parts[:-1]
-            namespace = "/".join(ns)
-        elif len(ns_name_parts) == 1:
-            name = ns_name_parts[0]
-
-        if not name:
+        if not ns_name_parts or (namespace and len(ns_name_parts) > 1):
             raise ValueError(f"purl is missing the required name component: {purl!r}")
+
+        *ns, name = ns_name_parts
+        if ns:
+            namespace = "/".join(ns)
 
         # Without a type, the components are decoded but the type rules do not apply.
         _, namespace, name, version, qualifiers, subpath = normalize(

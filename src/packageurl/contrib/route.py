@@ -67,11 +67,11 @@ class Rule:
         self.pattern_match = re.compile("^" + self.pattern + "$").match
 
         # ensure the endpoint is callable
-        assert callable(endpoint)
+        if not callable(endpoint):
+            raise TypeError(f"The endpoint is not callable: {endpoint!r}")
         # classes are not always callable, make an extra check
-        if inspect.isclass(endpoint):
-            obj = endpoint()
-            assert callable(obj)
+        if inspect.isclass(endpoint) and not callable(endpoint()):
+            raise TypeError(f"The endpoint instances are not callable: {endpoint!r}")
 
         self.endpoint = endpoint
 
@@ -155,7 +155,8 @@ class Router:
         """
 
         def decorator(endpoint):
-            assert patterns
+            if not patterns:
+                raise TypeError("At least one pattern is required")
             for pat in patterns:
                 self.append(pat, endpoint)
 

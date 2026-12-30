@@ -32,6 +32,7 @@ import unittest
 import pytest
 
 from packageurl import PackageURL
+from packageurl import ValidationSeverity
 from packageurl import normalize
 from packageurl import normalize_name
 from packageurl import normalize_qualifiers
@@ -452,3 +453,7 @@ def test_no_encoding_to_string():
         p.to_string(encode=False)
         == "pkg:nuget/an:odd:space/libiconv: character set conversion library@1.9?package-id=e11a609df352e292"
     )
+
+
+def test_validation_severity_as_string():
+    assert "error" == str(ValidationSeverity.ERROR)
