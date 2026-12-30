@@ -399,6 +399,7 @@ class NormalizePurlTest(unittest.TestCase):
         ("pypi", "/", "name"),
         ("npm", "\t", "name"),
         ("generic", "//", "name"),
+        ("generic", "/ /", "name"),
         (" ", "x", "type"),
     ],
 )
@@ -486,3 +487,10 @@ def test_no_encoding_to_string():
 
 def test_validation_severity_as_string():
     assert "error" == str(ValidationSeverity.ERROR)
+
+
+@pytest.mark.parametrize("value", ["/ foo", "foo /", " / /foo/ / "])
+def test_spaces_and_slashes_are_stripped_in_any_order(value):
+    purl = PackageURL(type="generic", namespace=value, name=value)
+    assert (purl.namespace, purl.name) == ("foo", "foo")
+    assert PackageURL.from_string(purl.to_string()) == purl
