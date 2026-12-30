@@ -36,7 +36,6 @@ from typing import Any
 from typing import overload
 from urllib.parse import quote as _percent_quote
 from urllib.parse import unquote as _percent_unquote
-from urllib.parse import urlsplit as _urlsplit
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -619,27 +618,9 @@ class PackageURL(
         check_type_or_qualifier_key("purl type", type_)
         type_ = type_.lower()
 
-        original_remainder = remainder
-
-        scheme, authority, path, qualifiers_str, subpath = _urlsplit(
-            url=remainder, scheme="", allow_fragments=True
-        )
-
-        # The spec (seems) to allow colons in the name and namespace.
-        # urllib.urlsplit splits on : considers them parts of scheme
-        # and authority.
-        # Other libraries do not care about this.
-        # See https://github.com/package-url/packageurl-python/issues/152#issuecomment-2637692538
-        # We put back the "//" and ":" that urlsplit removed.
-        if authority:
-            path = "//" + authority + path
-
-        if scheme:
-            # This is a way to preserve the casing of the original scheme
-            original_scheme = original_remainder.split(":", 1)[0]
-            path = original_scheme + ":" + path
-
-        path = path.lstrip("/")
+        remainder, _, subpath = remainder.partition("#")
+        path, _, qualifiers_str = remainder.partition("?")
+        path = path.strip().lstrip("/")
 
         namespace: str | None = ""
         # NPM purl have a namespace in the path
