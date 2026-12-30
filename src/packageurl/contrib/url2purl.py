@@ -123,10 +123,10 @@ def build_generic_purl(uri):
 
 
 @purl_router.route(
-    "https?://registry.npmjs.*/.*",
-    "https?://registry.yarnpkg.com/.*",
-    "https?://(www\\.)?npmjs.*/package.*",
-    "https?://(www\\.)?yarnpkg.com/package.*",
+    "https?://registry\\.npmjs\\.(org|com)/.*",
+    "https?://registry\\.yarnpkg\\.com/.*",
+    "https?://(www\\.)?npmjs\\.(org|com)/package.*",
+    "https?://(www\\.)?yarnpkg\\.com/package.*",
 )
 def build_npm_purl(uri):
     # npm URLs are difficult to disambiguate with regex
@@ -215,9 +215,9 @@ def build_npm_web_purl(uri):
 
 
 @purl_router.route(
-    "https?://repo1.maven.org/maven2/.*",
-    "https?://central.maven.org/maven2/.*",
-    "maven-index://repo1.maven.org/.*",
+    "https?://repo1\\.maven\\.org/maven2/.*",
+    "https?://central\\.maven\\.org/maven2/.*",
+    "maven-index://repo1\\.maven\\.org/.*",
 )
 def build_maven_purl(uri):
     path = unquote_plus(urlparse(uri).path)
@@ -255,7 +255,7 @@ def build_maven_purl(uri):
 
 
 # https://rubygems.org/gems/i18n-js-3.0.11.gem
-@purl_router.route("https?://rubygems.org/(downloads|gems)/.*")
+@purl_router.route("https?://rubygems\\.org/(downloads|gems)/.*")
 def build_rubygems_purl(uri):
     # We use a more general route pattern instead of using `rubygems_pattern`
     # below by itself because we want to capture all rubygems download URLs,
@@ -292,8 +292,8 @@ def build_rubygems_purl(uri):
 # https://cran.r-project.org/src/contrib/jsonlite_1.8.8.tar.gz
 # https://packagemanager.rstudio.com/cran/2022-06-23/src/contrib/curl_4.3.2.tar.gz"
 @purl_router.route(
-    "https?://cran.r-project.org/.*",
-    "https?://packagemanager.rstudio.com/cran/.*",
+    "https?://cran\\.r-project\\.org/.*",
+    "https?://packagemanager\\.rstudio\\.com/cran/.*",
 )
 def build_cran_purl(uri):
     cran_pattern = r"^https?://(cran\.r-project\.org|packagemanager\.rstudio\.com/cran)/.*?src/contrib/(?P<name>.+)_(?P<version>.+)\.tar.gz$"
@@ -324,8 +324,8 @@ wheel_file_re = re.compile(
 
 
 @purl_router.route(
-    "https?://pypi.org/(packages|project)/.+",
-    "https?://.+python.+org/(packages|project)/.*",
+    "https?://pypi\\.org/(packages|project)/.+",
+    "https?://([\\w.-]+\\.)?python(hosted)?\\.org/(packages|project)/.*",
 )
 def build_pypi_purl(uri):
     path = unquote_plus(urlparse(uri).path)
@@ -353,7 +353,7 @@ def build_pypi_purl(uri):
 
 
 # https://packagist.org/packages/webmozart/assert#1.9.1
-@purl_router.route("https?://packagist.org/packages/.*")
+@purl_router.route("https?://packagist\\.org/packages/.*")
 def build_composer_purl(uri):
     # We use a more general route pattern instead of using `composer_pattern`
     # below by itself because we want to capture all packagist download URLs,
@@ -369,14 +369,16 @@ def build_composer_purl(uri):
 
 # http://nuget.org/packages/EntityFramework/4.2.0.0
 # https://www.nuget.org/api/v2/package/Newtonsoft.Json/11.0.1
-nuget_www_pattern = r"^https?://.*nuget.org/(api/v2/)?packages?/(?P<name>.+)/(?P<version>.+)$"
+nuget_www_pattern = (
+    r"^https?://([\w.-]+\.)?nuget\.org/(api/v2/)?packages?/(?P<name>.+)/(?P<version>.+)$"
+)
 
 register_pattern("nuget", nuget_www_pattern)
 
 
 # https://api.nuget.org/v3-flatcontainer/newtonsoft.json/10.0.1/newtonsoft.json.10.0.1.nupkg
 nuget_api_pattern = (
-    r"^https?://api.nuget.org/v3-flatcontainer/"
+    r"^https?://api\.nuget\.org/v3-flatcontainer/"
     r"(?P<name>.+)/"
     r"(?P<version>.+)/"
     r".*(nupkg)$"  # ends with "nupkg"
@@ -390,7 +392,7 @@ register_pattern("nuget", nuget_api_pattern)
 # https://sourceforge.net/projects/ventoy/files/v1.0.96/Ventoy%201.0.96%20release%20source%20code.tar.gz/download
 # https://sourceforge.net/projects/geoserver/files/GeoServer/2.23.4/geoserver-2.23.4-war.zip/download
 sourceforge_download_pattern = (
-    r"^https?://.*sourceforge.net/projects/"
+    r"^https?://([\w.-]+\.)?sourceforge\.net/projects/"
     r"(?P<name>.+)/"
     r"files/"
     r"(?i:(?P=name)/)?"  # optional case-insensitive name segment repeated
@@ -399,22 +401,21 @@ sourceforge_download_pattern = (
     r"(/download)$"  # ending with "/download"
 )
 
-register_pattern("sourceforge", sourceforge_download_pattern)
-
 
 # https://sourceforge.net/projects/spacesniffer/files/spacesniffer_1_3_0_2.zip/download
 sourceforge_download_pattern_bis = (
-    r"^https?://.*sourceforge.net/projects/"
+    r"^https?://([\w.-]+\.)?sourceforge\.net/projects/"
     r"(?P<name>.+)/"
     r"files/"
     r"(?i:(?P=name))_*(?P<version>[0-9_]+).*"
     r"(/download)$"  # ending with "/download"
 )
 
-register_pattern("sourceforge", sourceforge_download_pattern_bis)
 
-
-@purl_router.route("https?://.*sourceforge.net/project/.*")
+@purl_router.route(
+    "https?://([\\w.-]+\\.)?sourceforge\\.net/project/.*",
+    "https?://([\\w.-]+\\.)?sourceforge\\.net/projects/[^/]+/files/.+/download(\\?.*)?",
+)
 def build_sourceforge_purl(uri):
     # We use a more general route pattern instead of using `sourceforge_pattern`
     # below by itself because we want to capture all sourceforge download URLs,
@@ -424,7 +425,7 @@ def build_sourceforge_purl(uri):
 
     # http://master.dl.sourceforge.net/project/libpng/zlib/1.2.3/zlib-1.2.3.tar.bz2
     sourceforge_pattern = (
-        r"^https?://.*sourceforge.net/projects?/"
+        r"^https?://([\w.-]+\.)?sourceforge\.net/project/"
         r"(?P<namespace>([^/]+))/"  # do not allow more "/" segments
         r"(OldFiles/)?"
         r"(?P<name>.+)/"
@@ -433,12 +434,17 @@ def build_sourceforge_purl(uri):
         r"[^/]$"  # not ending with "/"
     )
 
-    sourceforge_purl = purl_from_pattern("sourceforge", sourceforge_pattern, uri)
+    sourceforge_purl = (
+        purl_from_pattern("sourceforge", sourceforge_pattern, uri)
+        or purl_from_pattern("sourceforge", sourceforge_download_pattern, uri)
+        or purl_from_pattern("sourceforge", sourceforge_download_pattern_bis, uri)
+    )
 
     if not sourceforge_purl:
         # Get the project name from `uri` and use that as the Package name
         # http://master.dl.sourceforge.net/project/aloyscore/aloyscore/0.1a1%2520stable/0.1a1_stable_AloysCore.zip
-        split_uri = uri.split("/project/")
+        # https://sourceforge.net/projects/codeblocks/files/Sources/20.03/codeblocks-20.03.tar.xz/download
+        split_uri = re.split("/projects?/", uri)
 
         # http://master.dl.sourceforge.net, aloyscore/aloyscore/0.1a1%2520stable/0.1a1_stable_AloysCore.zip
         if len(split_uri) >= 2:
@@ -455,21 +461,21 @@ def build_sourceforge_purl(uri):
 
 
 # https://crates.io/api/v1/crates/rand/0.7.2/download
-cargo_pattern = r"^https?://crates.io/api/v1/crates/(?P<name>.+)/(?P<version>.+)(\/download)$"
+cargo_pattern = r"^https?://crates\.io/api/v1/crates/(?P<name>.+)/(?P<version>.+)(\/download)$"
 
 register_pattern("cargo", cargo_pattern)
 
 
 # https://raw.githubusercontent.com/volatilityfoundation/dwarf2json/master/LICENSE.txt
 github_raw_content_pattern = (
-    r"https?://raw.githubusercontent.com/(?P<namespace>[^/]+)/(?P<name>[^/]+)/"
+    r"https?://raw\.githubusercontent\.com/(?P<namespace>[^/]+)/(?P<name>[^/]+)/"
     r"(?P<version>[^/]+)/(?P<subpath>.*)$"
 )
 
 register_pattern("github", github_raw_content_pattern)
 
 
-@purl_router.route("https?://api.github\\.com/repos/.*")
+@purl_router.route("https?://api\\.github\\.com/repos/.*")
 def build_github_api_purl(url):
     """
     Return a PackageURL object from GitHub API `url`.
@@ -500,7 +506,7 @@ def build_github_api_purl(url):
 # https://codeload.github.com/nexB/scancode-toolkit/tar.gz/v3.1.1
 # https://codeload.github.com/berngp/grails-rest/zip/release/0.7
 github_codeload_pattern = (
-    r"https?://codeload.github.com/(?P<namespace>.+)/(?P<name>.+)/"
+    r"https?://codeload\.github\.com/(?P<namespace>.+)/(?P<name>.+)/"
     r"(zip|tar.gz|tar.bz2|tgz)/(.*/)*"
     r"(?P<version>.+)$"
 )
@@ -748,7 +754,7 @@ def build_gitlab_purl(url):
 
 # https://gitlab.com/hoppr/hoppr/-/archive/v1.11.1-dev.2/hoppr-v1.11.1-dev.2.tar.gz
 gitlab_archive_pattern = (
-    r"^https?://gitlab.com/"
+    r"^https?://gitlab\.com/"
     r"(?P<namespace>.+)/(?P<name>.+)/-/archive/(?P<version>.+)/"
     r"(?P=name)-(?P=version).*"
     r"[^/]$"
@@ -759,7 +765,7 @@ register_pattern("gitlab", gitlab_archive_pattern)
 
 # https://hackage.haskell.org/package/cli-extras-0.2.0.0/cli-extras-0.2.0.0.tar.gz
 hackage_download_pattern = (
-    r"^https?://hackage.haskell.org/package/"
+    r"^https?://hackage\.haskell\.org/package/"
     r"(?P<name>.+)-(?P<version>.+)/"
     r"(?P=name)-(?P=version).*"
     r"[^/]$"
@@ -769,13 +775,15 @@ register_pattern("hackage", hackage_download_pattern)
 
 
 # https://hackage.haskell.org/package/cli-extras-0.2.0.0/
-hackage_project_pattern = r"^https?://hackage.haskell.org/package/(?P<name>.+)-(?P<version>[^/]+)/"
+hackage_project_pattern = (
+    r"^https?://hackage\.haskell\.org/package/(?P<name>.+)-(?P<version>[^/]+)/"
+)
 
 register_pattern("hackage", hackage_project_pattern)
 
 
 @purl_router.route(
-    "https?://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/.*"
+    "https?://storage\\.googleapis\\.com/google-code-archive-downloads/v2/code\\.google\\.com/.*"
 )
 def build_generic_google_code_archive_purl(uri):
     # https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com
