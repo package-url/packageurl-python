@@ -443,6 +443,25 @@ def test_colons_in_namespace_are_handled_correctly() -> None:
     assert PackageURL.from_string(p.to_string()).to_string() == p.to_string()
 
 
+def test_from_string_keeps_tabs_and_newlines() -> None:
+    purl = PackageURL.from_string("pkg:generic/a\tb/c\nd@1")
+    assert "a\tb" == purl.namespace
+    assert "c\nd" == purl.name
+    assert "pkg:generic/a%09b/c%0Ad@1" == purl.to_string()
+
+
+def test_from_string_ignores_whitespace_before_npm_scope() -> None:
+    purl = PackageURL.from_string("pkg:npm/ @angular/core")
+    assert "@angular" == purl.namespace
+    assert "core" == purl.name
+
+
+def test_from_string_accepts_brackets_after_extra_slashes() -> None:
+    purl = PackageURL.from_string("pkg:generic///[a/b")
+    assert "[a" == purl.namespace
+    assert "b" == purl.name
+
+
 def test_encoding_stuff_with_colons_correctly() -> None:
     p = PackageURL(
         type="nuget",
