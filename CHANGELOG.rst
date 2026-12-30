@@ -18,6 +18,9 @@ Changelog
   normalization, instead of failing later in ``to_string()``
   https://github.com/package-url/packageurl-python/issues/250
 
+- Strip mixed spaces and slashes from the ``namespace`` and ``name``, so that a name
+  such as ``/ /`` is rejected and the value survives a round trip
+
 - Reject subpath segments whose percent-decoded form contains a ``/`` and keep
   whitespace-only subpath segments
   https://github.com/package-url/packageurl-python/issues/258

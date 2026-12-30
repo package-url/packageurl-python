@@ -115,6 +115,18 @@ def normalize_type(type: AnyStr | None, encode: bool | None = True) -> str | Non
     return type_str.strip().lower() or None
 
 
+def _strip_spaces_and_slashes(value: str) -> str:
+    """
+    Strip spaces and "/" from both ends of ``value``, in any order, in one pass.
+    """
+    start, end = 0, len(value)
+    while start < end and (value[start] == "/" or value[start].isspace()):
+        start += 1
+    while end > start and (value[end - 1] == "/" or value[end - 1].isspace()):
+        end -= 1
+    return value[start:end]
+
+
 def normalize_namespace(
     namespace: AnyStr | None, ptype: str | None, encode: bool | None = True
 ) -> str | None:
@@ -124,7 +136,7 @@ def normalize_namespace(
     namespace_str = namespace if isinstance(namespace, str) else namespace.decode("utf-8")
     if encode is False:
         namespace_str = unquote(namespace_str)
-    namespace_str = namespace_str.strip().strip("/")
+    namespace_str = _strip_spaces_and_slashes(namespace_str)
     if ptype in (
         "bitbucket",
         "github",
@@ -182,7 +194,7 @@ def normalize_name(
     name_str = name if isinstance(name, str) else name.decode("utf-8")
     quoter = get_quoter(encode)
     name_str = quoter(name_str)
-    name_str = name_str.strip().strip("/")
+    name_str = _strip_spaces_and_slashes(name_str)
     if ptype == "mlflow":
         return normalize_mlflow_name(name_str, qualifiers)
     if ptype in (
