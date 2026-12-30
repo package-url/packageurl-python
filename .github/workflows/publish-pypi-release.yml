@@ -90,10 +90,7 @@ jobs:
       - name: Create GitHub release
         # Any tag that is not a final version, such as v1.0.0rc1, is a pre-release
         run: |
-          prerelease=true
-          if [[ "$GITHUB_REF_NAME" =~ ^v[0-9.]+(\.post[0-9]+)?$ ]]; then
-            prerelease=false
-          fi
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9.]+(post[0-9]+)?$ ]] && prerelease=false || prerelease=true
           gh release create "$GITHUB_REF_NAME" dist/* --generate-notes --prerelease="$prerelease"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
