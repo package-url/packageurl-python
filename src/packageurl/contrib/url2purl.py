@@ -26,7 +26,6 @@
 import os
 import re
 from urllib.parse import unquote
-from urllib.parse import unquote_plus
 from urllib.parse import urlparse
 
 from packageurl import PackageURL
@@ -91,19 +90,27 @@ def purl_from_pattern(type_, pattern, url, qualifiers=None):
 def register_pattern(type_, pattern, router=purl_router):
     """
     Register a pattern with its type.
+    The query and fragment of the URL are ignored.
     """
 
     def endpoint(url):
-        return purl_from_pattern(type_, pattern, url)
+        return purl_from_pattern(type_, pattern, remove_query_and_fragment(url))
 
     router.append(pattern, endpoint)
+
+
+def remove_query_and_fragment(url):
+    """
+    Return the `url` string without its query and fragment.
+    """
+    return urlparse(url)._replace(query="", fragment="").geturl()
 
 
 def get_path_segments(url):
     """
     Return a list of path segments from a `url` string.
     """
-    path = unquote_plus(urlparse(url).path)
+    path = unquote(urlparse(url).path)
     segments = [seg for seg in path.split("/") if seg]
     return segments
 
@@ -140,7 +147,7 @@ def build_npm_purl(uri):
 
 
 def build_npm_api_purl(uri):
-    path = unquote_plus(urlparse(uri).path)
+    path = unquote(urlparse(uri).path)
     segments = [seg for seg in path.split("/") if seg]
 
     if len(segments) < 2:
@@ -159,7 +166,7 @@ def build_npm_api_purl(uri):
 
 
 def build_npm_download_purl(uri):
-    path = unquote_plus(urlparse(uri).path)
+    path = unquote(urlparse(uri).path)
     segments = [seg for seg in path.split("/") if seg and seg != "-"]
     len_segments = len(segments)
 
@@ -182,7 +189,7 @@ def build_npm_download_purl(uri):
 
 
 def build_npm_web_purl(uri):
-    path = unquote_plus(urlparse(uri).path).removeprefix("/package/")
+    path = unquote(urlparse(uri).path).removeprefix("/package/")
 
     segments = [seg for seg in path.split("/") if seg]
     len_segments = len(segments)
@@ -273,7 +280,7 @@ def build_rubygems_purl(uri):
         r"(?P<platform>java(?:[0-9.]+)?|mswin32|mingw32|[A-Za-z][A-Za-z0-9_.]*-"
         r"(?:aix|cygwin|darwin[0-9]*|freebsd|linux|mingw(?:32)?|mswin(?:32|64)|"
         r"netbsdelf|openbsd|solaris|wasi)(?:-[A-Za-z0-9_.]+)?)\.gem",
-        unquote_plus(uri),
+        unquote(uri),
     )
     if platform_match:
         return PackageURL(
@@ -330,7 +337,7 @@ wheel_file_re = re.compile(
     "https?://([\\w.-]+\\.)?python(hosted)?\\.org/(packages|project)/.*",
 )
 def build_pypi_purl(uri):
-    path = unquote_plus(urlparse(uri).path)
+    path = unquote(urlparse(uri).path)
     segments = path.split("/")
     last_segment = segments[-1]
 
@@ -344,7 +351,7 @@ def build_pypi_purl(uri):
                 version=match.group("version"),
             )
 
-    if segments[1] == "project":
+    if segments[1] == "project" and segments[2]:
         return PackageURL(
             "pypi",
             name=segments[2],
@@ -590,7 +597,7 @@ def build_github_purl(url):
     )
 
     # The query and the fragment are not part of the version or subpath
-    url_without_query = urlparse(url)._replace(query="", fragment="").geturl()
+    url_without_query = remove_query_and_fragment(url)
 
     for pattern in patterns:
         matches = re.search(pattern, url_without_query)
@@ -801,13 +808,11 @@ register_pattern("hackage", hackage_project_pattern)
 def build_generic_google_code_archive_purl(uri):
     # https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com
     # /android-notifier/android-notifier-desktop-0.5.1-1.i386.rpm
-    _, remaining_uri = uri.split(
-        "https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/"
-    )
+    _, _, remaining_uri = uri.partition("/google-code-archive-downloads/v2/code.google.com/")
     if remaining_uri:  # android-notifier/android-notifier-desktop-0.5.1-1.i386.rpm
         split_remaining_uri = remaining_uri.split("/")
         # android-notifier, android-notifier-desktop-0.5.1-1.i386.rpm
-        if split_remaining_uri:
+        if split_remaining_uri[0]:
             name = split_remaining_uri[0]  # android-notifier
             return PackageURL(
                 type="generic",
