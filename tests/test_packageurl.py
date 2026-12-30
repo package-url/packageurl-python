@@ -290,9 +290,9 @@ class NormalizePurlTest(unittest.TestCase):
         assert "a" == purl.subpath
 
     def test_encoded_slash_in_subpath_is_an_error(self):
-        purl_string = "pkg:pypi/foo#a%2Fb/c"
-        with pytest.raises(ValueError, match="must not contain a '/' character"):
-            PackageURL.from_string(purl_string)
+        for purl_string in ("pkg:pypi/foo#..%2F..%2Fd", "pkg:pypi/foo#a%2fb/c"):
+            with pytest.raises(ValueError, match="must not contain a '/' character"):
+                PackageURL.from_string(purl_string)
         messages = PackageURL.validate_string(purl_string, strict=True)
         assert 1 == len(messages)
         assert ValidationSeverity.ERROR == messages[0].severity
