@@ -25,6 +25,7 @@
 
 import os
 import re
+from urllib.parse import unquote
 from urllib.parse import unquote_plus
 from urllib.parse import urlparse
 
@@ -61,7 +62,7 @@ get_purl = url2purl
 
 
 def purl_from_pattern(type_, pattern, url, qualifiers=None):
-    url = unquote_plus(url)
+    url = unquote(url)
     compiled_pattern = re.compile(pattern, re.VERBOSE)
     match = compiled_pattern.match(url)
 
@@ -216,11 +217,12 @@ def build_npm_web_purl(uri):
 
 @purl_router.route(
     "https?://repo1\\.maven\\.org/maven2/.*",
+    "https?://repo\\.maven\\.apache\\.org/maven2/.*",
     "https?://central\\.maven\\.org/maven2/.*",
     "maven-index://repo1\\.maven\\.org/.*",
 )
 def build_maven_purl(uri):
-    path = unquote_plus(urlparse(uri).path)
+    path = unquote(urlparse(uri).path)
     segments = [seg for seg in path.split("/") if seg and seg != "maven2"]
 
     if len(segments) < 3:
@@ -452,7 +454,7 @@ def build_sourceforge_purl(uri):
             remaining_uri_path = split_uri[1]
             # aloyscore, aloyscore, 0.1a1%2520stable, 0.1a1_stable_AloysCore.zip
             remaining_uri_path_segments = remaining_uri_path.split("/")
-            if remaining_uri_path_segments:
+            if remaining_uri_path_segments[0]:
                 project_name = remaining_uri_path_segments[0]  # aloyscore
                 sourceforge_purl = PackageURL(
                     type="sourceforge", name=project_name, qualifiers={"download_url": uri}
@@ -464,6 +466,14 @@ def build_sourceforge_purl(uri):
 cargo_pattern = r"^https?://crates\.io/api/v1/crates/(?P<name>.+)/(?P<version>.+)(\/download)$"
 
 register_pattern("cargo", cargo_pattern)
+
+
+# https://static.crates.io/crates/rand/rand-0.7.2.crate
+cargo_static_pattern = (
+    r"^https?://static\.crates\.io/crates/(?P<name>[^/]+)/(?P=name)-(?P<version>[^/]+)\.crate$"
+)
+
+register_pattern("cargo", cargo_static_pattern)
 
 
 # https://raw.githubusercontent.com/volatilityfoundation/dwarf2json/master/LICENSE.txt
@@ -524,7 +534,7 @@ def build_github_purl(url):
     archive_tags_pattern = (
         r"https?://github.com/(?P<namespace>.+)/(?P<name>.+)"
         r"/archive/refs/tags/"
-        r"(?P<version>.+).(zip|tar.gz|tar.bz2|.tgz)"
+        r"(?P<version>.+)\.(zip|tar\.gz|tar\.bz2|tgz)"
     )
 
     # https://github.com/nexB/scancode-toolkit/archive/v3.1.1.zip
@@ -532,14 +542,14 @@ def build_github_purl(url):
         r"https?://github.com/(?P<namespace>.+)/(?P<name>.+)"
         r"/archive/(.*/)*"
         r"((?P=name)(-|_|@))?"
-        r"(?P<version>.+).(zip|tar.gz|tar.bz2|.tgz)"
+        r"(?P<version>.+)\.(zip|tar\.gz|tar\.bz2|tgz)"
     )
 
     # https://github.com/downloads/mozilla/rhino/rhino1_7R4.zip
     download_pattern = (
         r"https?://github.com/downloads/(?P<namespace>.+)/(?P<name>.+)/"
         r"((?P=name)(-|@)?)?"
-        r"(?P<version>.+).(zip|tar.gz|tar.bz2|.tgz)"
+        r"(?P<version>.+)\.(zip|tar\.gz|tar\.bz2|tgz)"
     )
 
     # https://github.com/pypa/get-virtualenv/raw/20.0.31/public/virtualenv.pyz
@@ -560,7 +570,7 @@ def build_github_purl(url):
     )
 
     # https://github.com/pombredanne/schematics.git
-    git_pattern = r"https?://github.com/(?P<namespace>.+)/(?P<name>.+).(git)"
+    git_pattern = r"https?://github.com/(?P<namespace>[^/]+)/(?P<name>[^/]+)\.git([/@]|$)"
 
     # https://github.com/<namespace>/<name>/commit/<sha>
     commit_pattern = (
@@ -579,14 +589,17 @@ def build_github_purl(url):
         git_pattern,
     )
 
+    # The query and the fragment are not part of the version or subpath
+    url_without_query = urlparse(url)._replace(query="", fragment="").geturl()
+
     for pattern in patterns:
-        matches = re.search(pattern, url)
+        matches = re.search(pattern, url_without_query)
         qualifiers = {}
         if matches:
             if pattern == releases_download_pattern:
                 qualifiers["download_url"] = url
             return purl_from_pattern(
-                type_="github", pattern=pattern, url=url, qualifiers=qualifiers
+                type_="github", pattern=pattern, url=url_without_query, qualifiers=qualifiers
             )
 
     segments = get_path_segments(url)
@@ -776,7 +789,7 @@ register_pattern("hackage", hackage_download_pattern)
 
 # https://hackage.haskell.org/package/cli-extras-0.2.0.0/
 hackage_project_pattern = (
-    r"^https?://hackage\.haskell\.org/package/(?P<name>.+)-(?P<version>[^/]+)/"
+    r"^https?://hackage\.haskell\.org/package/(?P<name>[^/]+)-(?P<version>[0-9.]+)/?"
 )
 
 register_pattern("hackage", hackage_project_pattern)

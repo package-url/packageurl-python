@@ -55,8 +55,8 @@ download_router = Router()
 def _get_url_from_router(router, purl):
     if purl:
         try:
-            return router.process(purl)
-        except NoRouteAvailable:
+            return router.process(PackageURL.from_string(purl).to_string())
+        except (NoRouteAvailable, ValueError):
             return
 
 
@@ -248,6 +248,9 @@ def build_composer_repo_url(purl):
     version = purl_data.version
     namespace = purl_data.namespace
 
+    if not namespace:
+        return
+
     if version:
         return f"https://packagist.org/packages/{namespace}/{name}#{version}"
     return f"https://packagist.org/packages/{namespace}/{name}"
@@ -294,9 +297,12 @@ def build_golang_repo_url(purl):
     name = purl_data.name
     version = purl_data.version
 
+    if namespace:
+        name = f"{namespace}/{name}"
+
     if version:
-        return f"https://pkg.go.dev/{namespace}/{name}@{version}"
-    return f"https://pkg.go.dev/{namespace}/{name}"
+        return f"https://pkg.go.dev/{name}@{version}"
+    return f"https://pkg.go.dev/{name}"
 
 
 @repo_router.route("pkg:cocoapods/.*")
@@ -537,13 +543,13 @@ def build_conda_download_url(purl):
       - channel: e.g., main, conda-forge (required for deterministic base)
       - subdir: e.g., linux-64, osx-arm64, win-64, noarch
       - build:  exact build string (optional but recommended)
-      - type:   'conda' or 'tar.bz2' (preference; fallback to whichever exists)
+      - type:   'conda' or 'tar.bz2' (required, this is the file extension)
     """
     p = PackageURL.from_string(purl)
-    if not p.version:
-        return None
-
     q = p.qualifiers or {}
+    if not p.version or not q.get("type"):
+        return
+
     name = p.name
     version = p.version
     build = q.get("build")
@@ -580,7 +586,7 @@ def build_alpm_download_url(purl_str):
     arch = purl.qualifiers.get("arch", "any")
 
     if not version:
-        return None
+        return
 
     first_letter = name[0]
     url = f"https://archive.archlinux.org/packages/{first_letter}/{name}/{name}-{version}-{arch}.pkg.tar.zst"
@@ -599,7 +605,7 @@ def normalize_version(version: str) -> str:
 
 
 @download_router.route("pkg:deb/.*")
-def build_deb_download_url(purl_str: str) -> str:
+def build_deb_download_url(purl_str: str) -> str | None:
     """
     Construct a download URL for a Debian or Ubuntu package PURL.
     Supports optional 'repository_url' in qualifiers.
@@ -614,7 +620,7 @@ def build_deb_download_url(purl_str: str) -> str:
     repository_url = qualifiers.get("repository_url")
 
     if not version:
-        raise ValueError("Both name and version must be present in deb purl")
+        return
 
     if not arch:
         arch = "source"
@@ -627,7 +633,7 @@ def build_deb_download_url(purl_str: str) -> str:
         elif namespace == "ubuntu":
             base_url = "http://archive.ubuntu.com/ubuntu"
         else:
-            raise NotImplementedError(f"Unsupported distro namespace: {namespace}")
+            return
 
     norm_version = normalize_version(version)
 
@@ -657,9 +663,7 @@ def build_apk_download_url(purl):
     alpine_version = purl.qualifiers.get("alpine_version")
 
     if not version or not arch or not repo or not alpine_version:
-        raise ValueError(
-            "All qualifiers (arch, repo, alpine_version) and name/version must be present in apk purl"
-        )
+        return
 
     return (
         f"https://dl-cdn.alpinelinux.org/alpine/{alpine_version}/{repo}/{arch}/{name}-{version}.apk"
