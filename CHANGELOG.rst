@@ -18,6 +18,9 @@ Changelog
   normalization, instead of failing later in ``to_string()``
   https://github.com/package-url/packageurl-python/issues/250
 
+- Read the version from Bitbucket ``/get/<version>.tar.gz`` archive URLs in ``url2purl``,
+  instead of returning ``get`` as the version
+
 - Reject subpath segments whose percent-decoded form contains a ``/`` and keep
   whitespace-only subpath segments
   https://github.com/package-url/packageurl-python/issues/258
