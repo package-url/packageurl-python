@@ -486,3 +486,139 @@ def test_no_encoding_to_string():
 
 def test_validation_severity_as_string():
     assert "error" == str(ValidationSeverity.ERROR)
+
+
+class UpdatePurlTest(unittest.TestCase):
+    def test_update_single_components_preserves_others(self):
+        purl = PackageURL.from_string(
+            "pkg:maven/org.apache/commons-logging@1.2?classifier=sources#sub/path"
+        )
+
+        updated_version = purl.update(version="2.0")
+        assert (
+            updated_version.to_string()
+            == "pkg:maven/org.apache/commons-logging@2.0?classifier=sources#sub/path"
+        )
+        assert purl.version == "1.2"
+
+        updated_namespace = purl.update(namespace="org.example")
+        assert (
+            updated_namespace.to_string()
+            == "pkg:maven/org.example/commons-logging@1.2?classifier=sources#sub/path"
+        )
+
+        updated_name = purl.update(name="commons-lang")
+        assert (
+            updated_name.to_string()
+            == "pkg:maven/org.apache/commons-lang@1.2?classifier=sources#sub/path"
+        )
+
+        updated_qualifiers = purl.update(qualifiers={"arch": "x86_64"})
+        assert (
+            updated_qualifiers.to_string()
+            == "pkg:maven/org.apache/commons-logging@1.2?arch=x86_64#sub/path"
+        )
+
+        updated_subpath = purl.update(subpath="other/dir")
+        assert (
+            updated_subpath.to_string()
+            == "pkg:maven/org.apache/commons-logging@1.2?classifier=sources#other/dir"
+        )
+
+    def test_update_multiple_components_and_renormalizes_for_new_type(self):
+        purl = PackageURL.from_string("pkg:generic/My_Pkg@1.0-RC")
+        updated = purl.update(type="pypi", version="2.0-RC")
+        assert updated.type == "pypi"
+        assert updated.name == "my-pkg"
+        assert updated.version == "2.0-rc"
+        assert updated.to_string() == "pkg:pypi/my-pkg@2.0-rc"
+        # Original instance is unchanged
+        assert purl.type == "generic"
+        assert purl.name == "My_Pkg"
+        assert purl.version == "1.0-RC"
+
+    def test_update_clear_optional_components_with_none_or_empty(self):
+        purl = PackageURL.from_string(
+            "pkg:maven/org.apache/commons-logging@1.2?classifier=sources#sub/path"
+        )
+
+        cleared = purl.update(namespace=None, version=None, qualifiers=None, subpath=None)
+        assert cleared == PackageURL(type="maven", name="commons-logging")
+        assert cleared.to_string() == "pkg:maven/commons-logging"
+
+        cleared_empty = purl.update(namespace="", version="", qualifiers={}, subpath="")
+        assert cleared_empty == PackageURL(type="maven", name="commons-logging")
+
+    def test_update_no_arguments_returns_equal_copy_with_isolated_qualifiers(self):
+        purl = PackageURL.from_string("pkg:generic/busybox@1.0?arch=amd64")
+        copied = purl.update()
+        assert copied == purl
+        assert copied.qualifiers == {"arch": "amd64"}
+        assert copied.qualifiers is not purl.qualifiers
+
+    def test_update_qualifiers_string_and_bytes_inputs(self):
+        purl = PackageURL.from_string("pkg:generic/busybox@1.0")
+        updated = purl.update(
+            version=b"2.0",
+            qualifiers="repository_url=https:%2F%2Fexample.com&arch=arm64",
+            subpath=b"bin/sh",
+        )
+        assert updated.version == "2.0"
+        assert updated.qualifiers == {
+            "arch": "arm64",
+            "repository_url": "https://example.com",
+        }
+        assert updated.subpath == "bin/sh"
+
+    def test_update_normalize_purl_false_preserves_unnormalized_and_isolates_qualifiers(self):
+        purl = PackageURL("generic", "MyOrg", "My_Pkg", "1.0-RC", {"arch": "x86"})
+        updated = purl.update(type="pypi", normalize_purl=False)
+        assert updated.type == "pypi"
+        assert updated.namespace == "MyOrg"
+        assert updated.name == "My_Pkg"
+        assert updated.version == "1.0-RC"
+        assert updated.qualifiers == {"arch": "x86"}
+        assert updated.qualifiers is not purl.qualifiers
+
+        caller_qualifiers = {"os": "linux"}
+        updated_with_dict = purl.update(qualifiers=caller_qualifiers, normalize_purl=False)
+        caller_qualifiers["os"] = "windows"
+        assert updated_with_dict.qualifiers == {"os": "linux"}
+
+    def test_update_invalid_values_raise_value_error(self):
+        purl = PackageURL.from_string("pkg:generic/busybox@1.0")
+
+        for kwargs in (
+            {"type": None},
+            {"type": ""},
+            {"type": " "},
+            {"name": None},
+            {"name": ""},
+            {"name": "/"},
+        ):
+            with pytest.raises(ValueError, match="is a required argument"):
+                purl.update(**kwargs)
+
+        with pytest.raises(ValueError, match="must be a string"):
+            purl.update(version=123)  # type: ignore[arg-type]
+
+        with pytest.raises(ValueError, match="Invalid qualifier"):
+            purl.update(qualifiers="not-a-key-value")
+
+    def test_update_rejects_positional_and_unknown_arguments(self):
+        purl = PackageURL.from_string("pkg:generic/busybox@1.0")
+
+        with pytest.raises(TypeError):
+            purl.update("2.0")  # type: ignore[misc]
+
+        with pytest.raises(TypeError):
+            purl.update(unknown="value")  # type: ignore[call-arg]
+
+    def test_update_preserves_subclass(self):
+        class CustomPackageURL(PackageURL):
+            pass
+
+        purl = CustomPackageURL(type="generic", name="busybox", version="1.0")
+        updated = purl.update(version="2.0")
+        assert isinstance(updated, CustomPackageURL)
+        assert updated.version == "2.0"
