@@ -522,9 +522,10 @@ def build_github_api_purl(url):
 
 # https://codeload.github.com/nexB/scancode-toolkit/tar.gz/v3.1.1
 # https://codeload.github.com/berngp/grails-rest/zip/release/0.7
+# Keep the full tag after refs/tags/, but only the last segment for legacy URLs.
 github_codeload_pattern = (
-    r"https?://codeload\.github\.com/(?P<namespace>.+)/(?P<name>.+)/"
-    r"(zip|tar.gz|tar.bz2|tgz)/(.*/)*"
+    r"https?://codeload\.github\.com/(?P<namespace>[^/]+)/(?P<name>[^/]+)/"
+    r"(zip|tar\.gz|tar\.bz2|tgz)/(?:refs/tags/|.*/)?"
     r"(?P<version>.+)$"
 )
 

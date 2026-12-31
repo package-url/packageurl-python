@@ -22,6 +22,9 @@ Changelog
   whitespace-only subpath segments
   https://github.com/package-url/packageurl-python/issues/258
 
+- Preserve slashes in explicit GitHub codeload tags when inferring a Package URL
+  https://github.com/package-url/packageurl-python/issues/147
+
 0.17.6 (2025-11-24)
 -------------------
 
