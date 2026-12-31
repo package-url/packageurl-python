@@ -228,6 +228,8 @@
   "https://raw.githubusercontent.com/mariopacio/projeto.dprf.info/master/assets/plugins/xbreadcrumbs/xbreadcrumbs.js": "pkg:github/mariopacio/projeto.dprf.info@master#assets/plugins/xbreadcrumbs/xbreadcrumbs.js",
   "https://api.github.com/repos/nexB/scancode-toolkit": "pkg:github/nexb/scancode-toolkit",
   "https://api.github.com/repos/nexB/scancode-toolkit/commits/40593af0df6c8378d2b180324b97cb439fa11d66": "pkg:github/nexb/scancode-toolkit@40593af0df6c8378d2b180324b97cb439fa11d66",
+  "https://codeload.github.com/apache/nifi/tar.gz/refs/tags/rel/nifi-2.0.0-M3": "pkg:github/apache/nifi@rel%2Fnifi-2.0.0-M3",
+  "https://codeload.github.com/foo/bar/zip/refs/tags/sdk/zip/v1.0?download=1": "pkg:github/foo/bar@sdk%2Fzip%2Fv1.0",
   "https://codeload.github.com/nexB/scancode-toolkit/tar.gz/3.1.1": "pkg:github/nexb/scancode-toolkit@3.1.1",
   "https://codeload.github.com/nexB/scancode-toolkit/tar.gz/v3.1.1": "pkg:github/nexb/scancode-toolkit@v3.1.1",
   "https://codeload.github.com/nexB/scancode-toolkit/zip/3.1.1": "pkg:github/nexb/scancode-toolkit@3.1.1",
