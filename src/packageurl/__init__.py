@@ -30,6 +30,7 @@ import string
 from collections import namedtuple
 from collections.abc import Mapping
 from dataclasses import dataclass
+from enum import Enum
 from enum import StrEnum
 from typing import TYPE_CHECKING
 from typing import Any
@@ -41,6 +42,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from collections.abc import Iterable
     from typing import ClassVar
+    from typing import Final
     from typing import Literal
     from typing import Self
 
@@ -48,6 +50,13 @@ if TYPE_CHECKING:
 
 # Python 3
 basestring = (bytes, str)
+
+
+class _Unset(Enum):
+    TOKEN = 0
+
+
+_UNSET: Final = _Unset.TOKEN
 
 """
 A purl (aka. Package URL) implementation as specified at:
@@ -497,6 +506,45 @@ class PackageURL(
 
     def __hash__(self) -> int:
         return hash(self.to_string())
+
+    def update(
+        self,
+        *,
+        type: AnyStr | _Unset = _UNSET,
+        namespace: AnyStr | None | _Unset = _UNSET,
+        name: AnyStr | _Unset = _UNSET,
+        version: AnyStr | None | _Unset = _UNSET,
+        qualifiers: AnyStr | dict[str, str] | None | _Unset = _UNSET,
+        subpath: AnyStr | None | _Unset = _UNSET,
+        normalize_purl: bool = True,
+    ) -> Self:
+        """
+        Return a new PackageURL with the given component values replaced.
+        Components not passed keep their existing values; pass ``None`` to clear
+        an optional component (``namespace``, ``version``, ``qualifiers``, or ``subpath``).
+
+        For example:
+        >>> purl = PackageURL.from_string("pkg:generic/busybox@1.0")
+        >>> purl.update(version="2.0").to_string()
+        'pkg:generic/busybox@2.0'
+        """
+        resolved_qualifiers: AnyStr | dict[str, str] | None
+        if isinstance(qualifiers, _Unset):
+            resolved_qualifiers = dict(self.qualifiers)
+        elif isinstance(qualifiers, dict):
+            resolved_qualifiers = dict(qualifiers)
+        else:
+            resolved_qualifiers = qualifiers
+
+        return self.__class__(
+            type=self.type if isinstance(type, _Unset) else type,
+            namespace=self.namespace if isinstance(namespace, _Unset) else namespace,
+            name=self.name if isinstance(name, _Unset) else name,
+            version=self.version if isinstance(version, _Unset) else version,
+            qualifiers=resolved_qualifiers,
+            subpath=self.subpath if isinstance(subpath, _Unset) else subpath,
+            normalize_purl=normalize_purl,
+        )
 
     def to_dict(self, encode: bool | None = False, empty: Any = None) -> dict[str, Any]:
         """
