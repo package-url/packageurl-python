@@ -6,6 +6,9 @@ Changelog
 
 - Add support for Python 3.14
 
+- Parse in ``url2purl`` the Cargo, RubyGems, Hex, Pub and Go URLs that
+  ``purl2url`` builds, instead of returning a generic PackageURL or ``None``
+
 - Drop support for Python 3.8
 
 - Fix type hint for ``BasePurlType.allowed_qualifiers``

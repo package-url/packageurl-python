@@ -351,5 +351,15 @@
   "oci://localhost:5000/helm-charts/mychart": "pkg:oci/mychart?repository_url=localhost:5000%2Fhelm-charts%2Fmychart",
   "oci://localhost:5000/helm-charts/mychart:0.0.11@sha256:0b2de98e6bbd26066fbc1730aa7f8ec8b2cc433235139e4c3bbe0acd8737db4b": "pkg:oci/mychart@sha256:0b2de98e6bbd26066fbc1730aa7f8ec8b2cc433235139e4c3bbe0acd8737db4b?repository_url=localhost:5000%2Fhelm-charts%2Fmychart&tag=0.0.11",
   "oci://docker.io/library/debian@sha256:0b2de98e6bbd26066fbc1730aa7f8ec8b2cc433235139e4c3bbe0acd8737db4b": "pkg:oci/debian@sha256:0b2de98e6bbd26066fbc1730aa7f8ec8b2cc433235139e4c3bbe0acd8737db4b?repository_url=docker.io%2Flibrary%2Fdebian",
-  "oci://localhost:5000": null
+  "oci://localhost:5000": null,
+  "https://crates.io/crates/rand": "pkg:cargo/rand",
+  "https://crates.io/crates/rand/0.7.2": "pkg:cargo/rand@0.7.2",
+  "https://rubygems.org/gems/bundler": "pkg:gem/bundler",
+  "https://rubygems.org/gems/bundler/versions/2.3.23": "pkg:gem/bundler@2.3.23",
+  "https://rubygems.org/gems/nokogiri/versions/1.16.0-java": "pkg:gem/nokogiri@1.16.0?platform=java",
+  "https://repo.hex.pm/tarballs/plug-1.11.1.tar": "pkg:hex/plug@1.11.1",
+  "https://pub.dev/api/archives/http-0.13.3.tar.gz": "pkg:pub/http@0.13.3",
+  "https://pkg.go.dev/xorm.io/xorm@v0.8.2": "pkg:golang/xorm.io/xorm@v0.8.2",
+  "https://proxy.golang.org/gopkg.in/ldap.v3/@v/v3.1.0.zip": "pkg:golang/gopkg.in/ldap.v3@v3.1.0",
+  "https://proxy.golang.org/example.com/!m.v3/@v/v3.1.0.zip": "pkg:golang/example.com/M.v3@v3.1.0"
 }

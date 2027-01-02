@@ -290,6 +290,22 @@ def build_rubygems_purl(uri):
             qualifiers={"platform": platform_match["platform"]},
         )
 
+    # https://rubygems.org/gems/bundler
+    # https://rubygems.org/gems/nokogiri/versions/1.16.0-java
+    web_match = re.fullmatch(
+        r"https?://rubygems\.org/gems/(?P<name>[^/?#]+)(?<!\.gem)"
+        r"(?:/versions/(?P<version>[^/?#-]+)(?:-(?P<platform>[^/?#]+))?)?/?",
+        unquote(uri),
+    )
+    if web_match:
+        platform = web_match["platform"]
+        return PackageURL(
+            type="gem",
+            name=web_match["name"],
+            version=web_match["version"],
+            qualifiers={"platform": platform} if platform else {},
+        )
+
     # https://rubygems.org/downloads/jwt-0.1.8.gem
     # https://rubygems.org/gems/i18n-js-3.0.11.gem
     rubygems_pattern = (
@@ -481,6 +497,47 @@ cargo_static_pattern = (
 )
 
 register_pattern("cargo", cargo_static_pattern)
+
+
+# https://crates.io/crates/rand
+# https://crates.io/crates/rand/0.7.2
+cargo_web_pattern = (
+    r"^https?://crates\.io/crates/(?P<name>[^/?#]+)(?:/(?P<version>[0-9][^/?#]*))?/?$"
+)
+
+register_pattern("cargo", cargo_web_pattern)
+
+
+# https://repo.hex.pm/tarballs/plug-1.11.1.tar
+# Hex and Pub package names cannot contain "-", so the first one starts the version.
+hex_pattern = r"^https?://repo\.hex\.pm/tarballs/(?P<name>[^/-]+)-(?P<version>[^/]+)\.tar$"
+
+register_pattern("hex", hex_pattern)
+
+
+# https://pub.dev/api/archives/http-0.13.3.tar.gz
+pub_pattern = r"^https?://pub\.dev/api/archives/(?P<name>[^/-]+)-(?P<version>[^/]+)\.tar\.gz$"
+
+register_pattern("pub", pub_pattern)
+
+
+# https://pkg.go.dev/xorm.io/xorm@v0.8.2
+golang_web_pattern = (
+    r"^https?://pkg\.go\.dev/(?:(?P<namespace>[^@?#]+)/)?(?P<name>[^/@?#]+)@(?P<version>[^/?#]+)$"
+)
+
+register_pattern("golang", golang_web_pattern)
+
+
+# https://proxy.golang.org/github.com/!azure/azure-sdk-for-go/@v/v68.0.0.zip
+@purl_router.route("^https?://proxy\\.golang\\.org/.+/@v/[^/]+\\.zip$")
+def build_golang_proxy_purl(uri):
+    path = unquote(uri).split("proxy.golang.org/", 1)[1]
+    # The module proxy writes an uppercase letter as "!" plus the lowercase one.
+    path = re.sub("!([a-z])", lambda match: match[1].upper(), path)
+    module, _, archive = path.rpartition("/@v/")
+    namespace, _, name = module.rpartition("/")
+    return PackageURL("golang", namespace, name, archive[: -len(".zip")])
 
 
 # https://raw.githubusercontent.com/volatilityfoundation/dwarf2json/master/LICENSE.txt
