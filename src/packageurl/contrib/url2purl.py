@@ -486,7 +486,7 @@ register_pattern("cargo", cargo_static_pattern)
 # https://raw.githubusercontent.com/volatilityfoundation/dwarf2json/master/LICENSE.txt
 github_raw_content_pattern = (
     r"https?://raw\.githubusercontent\.com/(?P<namespace>[^/]+)/(?P<name>[^/]+)/"
-    r"(?P<version>[^/]+)/(?P<subpath>.*)$"
+    r"(refs/(heads|tags)/)?(?P<version>[^/]+)/(?P<subpath>.*)$"
 )
 
 register_pattern("github", github_raw_content_pattern)
@@ -539,14 +539,14 @@ def build_github_purl(url):
 
     # https://github.com/apache/nifi/archive/refs/tags/rel/nifi-2.0.0-M3.tar.gz
     archive_tags_pattern = (
-        r"https?://github.com/(?P<namespace>.+)/(?P<name>.+)"
+        r"https?://github.com/(?P<namespace>[^/]+)/(?P<name>[^/]+)"
         r"/archive/refs/tags/"
         r"(?P<version>.+)\.(zip|tar\.gz|tar\.bz2|tgz)"
     )
 
     # https://github.com/nexB/scancode-toolkit/archive/v3.1.1.zip
     archive_pattern = (
-        r"https?://github.com/(?P<namespace>.+)/(?P<name>.+)"
+        r"https?://github.com/(?P<namespace>[^/]+)/(?P<name>[^/]+)"
         r"/archive/(.*/)*"
         r"((?P=name)(-|_|@))?"
         r"(?P<version>.+)\.(zip|tar\.gz|tar\.bz2|tgz)"
@@ -554,25 +554,25 @@ def build_github_purl(url):
 
     # https://github.com/downloads/mozilla/rhino/rhino1_7R4.zip
     download_pattern = (
-        r"https?://github.com/downloads/(?P<namespace>.+)/(?P<name>.+)/"
+        r"https?://github.com/downloads/(?P<namespace>[^/]+)/(?P<name>[^/]+)/"
         r"((?P=name)(-|@)?)?"
         r"(?P<version>.+)\.(zip|tar\.gz|tar\.bz2|tgz)"
     )
 
     # https://github.com/pypa/get-virtualenv/raw/20.0.31/public/virtualenv.pyz
     raw_pattern = (
-        r"https?://github.com/(?P<namespace>.+)/(?P<name>.+)"
-        r"/raw/(?P<version>[^/]+)/(?P<subpath>.*)$"
+        r"https?://github.com/(?P<namespace>[^/]+)/(?P<name>[^/]+)"
+        r"/raw/(refs/(heads|tags)/)?(?P<version>[^/]+)/(?P<subpath>.*)$"
     )
 
     # https://github.com/fanf2/unifdef/blob/master/unifdef.c
     blob_pattern = (
-        r"https?://github.com/(?P<namespace>.+)/(?P<name>.+)"
-        r"/blob/(?P<version>[^/]+)/(?P<subpath>.*)$"
+        r"https?://github.com/(?P<namespace>[^/]+)/(?P<name>[^/]+)"
+        r"/blob/(refs/(heads|tags)/)?(?P<version>[^/]+)/(?P<subpath>.*)$"
     )
 
     releases_download_pattern = (
-        r"https?://github.com/(?P<namespace>.+)/(?P<name>.+)"
+        r"https?://github.com/(?P<namespace>[^/]+)/(?P<name>[^/]+)"
         r"/releases/download/(?P<version>[^/]+)/.*$"
     )
 
@@ -622,6 +622,13 @@ def build_github_purl(url):
     if len(segments) >= 3 and segments[2] != "tree":
         version = segments[2]
         subpath = "/".join(segments[3:])
+
+    # https://github.com/TG1999/fetchcode/tree/refs/heads/master
+    if len(segments) >= 6 and segments[2:5] in (
+        ["tree", "refs", "heads"],
+        ["tree", "refs", "tags"],
+    ):
+        del segments[3:5]
 
     # https://github.com/TG1999/fetchcode/tree/master
     if len(segments) >= 4 and segments[2] == "tree":
