@@ -64,6 +64,15 @@ A `ValueError` is raised when the string is not a purl.
 
 The components are normalized following the rules of the purl type. Here, the name of a PyPI package is lowercased and its underscore replaced with a dash.
 
+To rebuild a purl from the dictionary returned by `to_dict()`, pass its components to the `PackageURL` constructor using keyword unpacking:
+
+```pycon
+>>> components = purl.to_dict()
+>>> rebuilt = PackageURL(**components)
+>>> rebuilt == purl
+True
+```
+
 ### Validate a purl
 
 `PackageURL.validate_string()` returns the list of the issues found in a purl string:
